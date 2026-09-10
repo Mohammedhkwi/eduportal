@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+<title>
+  Timetable — EduPortal
+</title>
+
+<link
+  rel="stylesheet"
+  href="styles.css">
+
+<style>
+
+.account-menu-wrap {
+  position: relative;
+}
+
+.user-chip {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.user-chip:hover {
+  opacity: 0.9;
+}
+
+.user-chip-caret {
+  font-size: 10px;
+  margin-left: 5px;
+  opacity: 0.65;
+}
+
+.account-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 220px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 9999;
+}
+
+.account-dropdown.show {
+  display: block;
+}
+
+.account-dropdown-head {
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.account-dropdown-name {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.account-dropdown-role {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.account-dropdown-item {
+  width: 100%;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.account-dropdown-item:hover {
+  background: var(--surface-2);
+}
+
+.account-dropdown-item.logout-item {
+  color: var(--danger);
+}
+
+</style>
+
+</head>
+
+
+<body data-page="teacher-timetable">
+
+<nav class="navbar">
+
+  <div class="nav-inner">
+
+    <a
+      href="teacher-dashboard.html"
+      class="brand">
+
+      <div class="ring-logo"></div>
+
+      <span class="brand-text-main">
+        EduPortal
+      </span>
+
+      <span class="brand-role">
+        Teacher
+      </span>
+
+    </a>
+
+
+    <button
+      class="hamburger"
+      data-hamburger>
+      ☰
+    </button>
+
+
+    <div
+      class="nav-links"
+      data-nav-links>
+
+      <a href="teacher-dashboard.html">
+        Dashboard
+      </a>
+
+      <a href="teacher-manage.html">
+        Manage Subjects
+      </a>
+
+      <a
+        href="teacher-timetable.html"
+        class="active">
+        Timetable
+      </a>
+
+    </div>
+
+
+    <div class="nav-right">
+
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode">
+
+        <span data-theme-icon>
+          🌙
+        </span>
+
+      </button>
+
+
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language">
+
+        <span data-lang-icon>
+          AR
+        </span>
+
+      </button>
+
+
+      <div class="account-menu-wrap">
+
+        <button
+          class="user-chip"
+          id="teacherUserMenuButton"
+          type="button">
+
+          <div
+            class="user-avatar"
+            id="userAvatar">
+            --
+          </div>
+
+          <span
+            id="userChipName"
+            class="user-chip-name">
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">
+            ▼
+          </span>
+
+        </button>
+
+
+        <div
+          id="teacherUserMenu"
+          class="account-dropdown">
+
+          <div class="account-dropdown-head">
+
+            <div
+              id="dropdownTeacherName"
+              class="account-dropdown-name">
+              Teacher
+            </div>
+
+            <div class="account-dropdown-role">
+              Teacher Account
+            </div>
+
+          </div>
+
+
+          <a
+            href="teacher-settings.html"
+            class="account-dropdown-item">
+            ⚙️ Settings
+          </a>
+
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout>
+            🚪 Logout
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+
+<div class="container page-shell">
+
+  <div class="page-head">
+
+    <h1>
+      Timetable
+    </h1>
+
+    <p>
+      Your weekly teaching schedule across every subject and section.
+    </p>
+
+  </div>
+
+
+  <div
+    class="metrics-strip"
+    id="metricsStrip"
+    style="grid-template-columns:repeat(2,1fr);">
+  </div>
+
+
+  <div
+    class="timetable-grid"
+    id="timetableGrid">
+  </div>
+
+
+  <div class="panel">
+
+    <div class="panel-head">
+
+      <h3>
+        📅 Important Events
+      </h3>
+
+
+      <button
+        class="btn btn-primary btn-sm"
+        id="openAddEventBtn">
+        ➕ Add Event
+      </button>
+
+    </div>
+
+
+    <p
+      class="text-muted"
+      style="font-size:12.5px;margin-bottom:8px;">
+
+      Events posted here appear on your students' calendars.
+
+    </p>
+
+
+    <div id="eventsFeedTeacher"></div>
+
+  </div>
+
+</div>
+
+
+<div
+  class="modal-overlay"
+  id="eventModalOverlay">
+
+  <div class="modal-box">
+
+    <button
+      class="modal-close"
+      id="closeEventModalBtn">
+      ✕
+    </button>
+
+
+    <h2>
+      Add Event
+    </h2>
+
+
+    <form
+      id="addEventForm"
+      novalidate>
+
+
+      <div
+        class="form-msg"
+        id="addEventMsg">
+      </div>
+
+
+      <div
+        class="field"
+        data-field="title">
+
+        <label for="evTitle">
+          Event Title
+        </label>
+
+        <input
+          type="text"
+          id="evTitle"
+          placeholder="e.g. Midterm Exams Begin">
+
+        <div class="field-error">
+          Please enter an event title.
+        </div>
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="evType">
+          Type
+        </label>
+
+        <select id="evType">
+
+          <option value="exam">
+            Exam
+          </option>
+
+          <option value="meeting">
+            Meeting
+          </option>
+
+          <option value="holiday">
+            Holiday
+          </option>
+
+          <option
+            value="general"
+            selected>
+            General
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div
+        class="field"
+        data-field="date">
+
+        <label for="evDate">
+          Date &amp; Time
+        </label>
+
+        <input
+          type="datetime-local"
+          id="evDate">
+
+        <div class="field-error">
+          Please choose a date and time.
+        </div>
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="evScope">
+          Visible To
+        </label>
+
+        <select id="evScope">
+
+          <option value="">
+            All my students
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-block">
+        Create Event
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+function initTeacherTimetable() {
+
+  const user =
+    requireAuth('teacher');
+
+
+  if (!user) return;
+
+
+  document.getElementById(
+    'userAvatar'
+  ).textContent =
+    initials(user.name);
+
+
+  document.getElementById(
+    'userChipName'
+  ).textContent =
+    user.name;
+
+
+  document.getElementById(
+    'dropdownTeacherName'
+  ).textContent =
+    user.name;
+
+
+  initTeacherAccountMenu();
+
+
+  const subjects =
+    getSubjects().filter(
+      function (subject) {
+
+        return (
+          subject.teacherId ===
+          user.id
+        );
+
+      }
+    );
+
+
+  const rows = [
+
+    {
+      icon: '📘',
+      tone: 'tone-sky',
+      label: 'Classes Taught',
+      value: subjects.length
+    },
+
+    {
+      icon: '🗓️',
+      tone: 'tone-navy',
+      label: 'Class Sessions / Semester',
+      value:
+        classesPerSemester(
+          subjects
+        )
+    }
+
+  ];
+
+
+  document.getElementById(
+    'metricsStrip'
+  ).innerHTML =
+    rows.map(
+      function (row) {
+
+        return (
+          '<div class="metric-panel">' +
+
+            '<div class="metric-row">' +
+
+              '<div class="metric-left">' +
+
+                '<div class="metric-icon ' +
+                row.tone +
+                '">' +
+
+                row.icon +
+
+                '</div>' +
+
+                '<div>' +
+
+                  '<div class="metric-label">' +
+                  row.label +
+                  '</div>' +
+
+                  '<div class="metric-value">' +
+                  row.value +
+                  '</div>' +
+
+                '</div>' +
+
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+        );
+
+      }
+    ).join('');
+
+
+  const scheduleRows =
+    scheduleRowsForSubjects(
+      subjects
+    );
+
+
+  document.getElementById(
+    'timetableGrid'
+  ).innerHTML =
+    WEEKDAYS.map(
+      function (day) {
+
+        const daySlots =
+          scheduleRows.filter(
+            function (row) {
+
+              return (
+                row.day ===
+                day
+              );
+
+            }
+          );
+
+
+        return (
+          '<div class="timetable-day">' +
+
+            '<h4>' +
+            day +
+            '</h4>' +
+
+            (
+              daySlots.length
+
+                ? daySlots.map(
+                    function (row) {
+
+                      return (
+                        '<div class="timetable-slot">' +
+
+                          '<b>' +
+                          escapeHtml(
+                            row.subjectName
+                          ) +
+
+                          (
+                            row.section
+                              ? (
+                                  ' (Sec. ' +
+                                  escapeHtml(
+                                    row.section
+                                  ) +
+                                  ')'
+                                )
+                              : ''
+                          ) +
+
+                          '</b>' +
+
+                          '<span>' +
+
+                          row.start +
+                          '–' +
+                          row.end +
+
+                          (
+                            row.room
+                              ? (
+                                  ' · ' +
+                                  escapeHtml(
+                                    row.room
+                                  )
+                                )
+                              : ''
+                          ) +
+
+                          '</span>' +
+
+                        '</div>'
+                      );
+
+                    }
+                  ).join('')
+
+                : (
+                    '<p class="text-muted" style="font-size:11px;">' +
+                    '—' +
+                    '</p>'
+                  )
+            ) +
+
+          '</div>'
+        );
+
+      }
+    ).join('');
+
+
+  const scopeSelect =
+    document.getElementById(
+      'evScope'
+    );
+
+
+  scopeSelect.innerHTML =
+    '<option value="">All my students</option>' +
+
+    subjects.map(
+      function (subject) {
+
+        return (
+          '<option value="' +
+          escapeHtml(
+            subject.code
+          ) +
+          '">' +
+
+          escapeHtml(
+            subject.name
+          ) +
+
+          (
+            subject.section
+              ? (
+                  ' — Sec. ' +
+                  escapeHtml(
+                    subject.section
+                  )
+                )
+              : ''
+          ) +
+
+          '</option>'
+        );
+
+      }
+    ).join('');
+
+
+  renderEventsFeedTeacher(
+    user
+  );
+
+
+  const overlay =
+    document.getElementById(
+      'eventModalOverlay'
+    );
+
+
+  document.getElementById(
+    'openAddEventBtn'
+  ).addEventListener(
+    'click',
+    function () {
+
+      document.getElementById(
+        'addEventForm'
+      ).reset();
+
+
+      clearAllFieldErrors(
+        document.getElementById(
+          'addEventForm'
+        )
+      );
+
+
+      hideFormMsg(
+        document.getElementById(
+          'addEventMsg'
+        )
+      );
+
+
+      overlay.classList.add(
+        'show'
+      );
+
+    }
+  );
+
+
+  document.getElementById(
+    'closeEventModalBtn'
+  ).addEventListener(
+    'click',
+    function () {
+
+      overlay.classList.remove(
+        'show'
+      );
+
+    }
+  );
+
+
+  overlay.addEventListener(
+    'click',
+    function (event) {
+
+      if (
+        event.target ===
+        overlay
+      ) {
+
+        overlay.classList.remove(
+          'show'
+        );
+
+      }
+
+    }
+  );
+
+
+  document.getElementById(
+    'addEventForm'
+  ).addEventListener(
+    'submit',
+    function (event) {
+
+      event.preventDefault();
+
+
+      const form =
+        event.target;
+
+
+      clearAllFieldErrors(
+        form
+      );
+
+
+      const title =
+        document.getElementById(
+          'evTitle'
+        ).value.trim();
+
+
+      const date =
+        document.getElementById(
+          'evDate'
+        ).value;
+
+
+      let valid =
+        true;
+
+
+      if (
+        title.length < 3
+      ) {
+
+        setFieldError(
+          form.querySelector(
+            '[data-field="title"]'
+          ),
+          'Please enter an event title.'
+        );
+
+        valid =
+          false;
+      }
+
+
+      if (!date) {
+
+        setFieldError(
+          form.querySelector(
+            '[data-field="date"]'
+          ),
+          'Please choose a date and time.'
+        );
+
+        valid =
+          false;
+      }
+
+
+      if (!valid) return;
+
+
+      addEvent({
+
+        title:
+          title,
+
+        type:
+          document.getElementById(
+            'evType'
+          ).value,
+
+        date:
+          date,
+
+        subjectCode:
+          document.getElementById(
+            'evScope'
+          ).value || null,
+
+        authorId:
+          user.id,
+
+        authorName:
+          user.name
+
+      });
+
+
+      renderEventsFeedTeacher(
+        user
+      );
+
+
+      overlay.classList.remove(
+        'show'
+      );
+
+
+      showToast(
+        'Event created.',
+        'success'
+      );
+
+    }
+  );
+}
+
+
+function initTeacherAccountMenu() {
+
+  const button =
+    document.getElementById(
+      'teacherUserMenuButton'
+    );
+
+
+  const menu =
+    document.getElementById(
+      'teacherUserMenu'
+    );
+
+
+  if (!button || !menu) return;
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+      menu.classList.toggle(
+        'show'
+      );
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove(
+        'show'
+      );
+
+    }
+  );
+}
+
+
+function renderEventsFeedTeacher(user) {
+
+  const events =
+    eventsForTeacher(
+      user
+    )
+    .sort(
+      function (a, b) {
+
+        return (
+          new Date(b.date) -
+          new Date(a.date)
+        );
+
+      }
+    );
+
+
+  const element =
+    document.getElementById(
+      'eventsFeedTeacher'
+    );
+
+
+  if (
+    events.length === 0
+  ) {
+
+    element.innerHTML =
+      '<p class="text-muted" style="font-size:12.5px;">' +
+      'No events posted yet.' +
+      '</p>';
+
+    return;
+  }
+
+
+  element.innerHTML =
+    events.map(
+      function (event) {
+
+        const date =
+          new Date(
+            event.date
+          );
+
+
+        const subject =
+          event.subjectCode
+
+            ? getSubjects().find(
+                function (subject) {
+
+                  return (
+                    subject.code ===
+                    event.subjectCode
+                  );
+
+                }
+              )
+
+            : null;
+
+
+        return (
+          '<div class="content-row">' +
+
+            '<div class="content-row-main">' +
+
+              '<div class="content-row-icon">' +
+              '📅' +
+              '</div>' +
+
+              '<div>' +
+
+                '<div class="content-row-title">' +
+                escapeHtml(
+                  event.title
+                ) +
+                '</div>' +
+
+                '<div class="content-row-sub">' +
+
+                escapeHtml(
+                  subject
+                    ? subject.name
+                    : 'School-wide'
+                ) +
+
+                ' · ' +
+
+                date.toLocaleString() +
+
+                '</div>' +
+
+              '</div>' +
+
+            '</div>' +
+
+            '<div class="content-row-actions">' +
+
+              '<button class="btn btn-danger btn-sm" data-remove-event="' +
+              event.id +
+              '">' +
+              'Remove' +
+              '</button>' +
+
+            '</div>' +
+
+          '</div>'
+        );
+
+      }
+    ).join('');
+
+
+  element.querySelectorAll(
+    '[data-remove-event]'
+  ).forEach(
+    function (button) {
+
+      button.addEventListener(
+        'click',
+        function () {
+
+          removeEvent(
+            button.getAttribute(
+              'data-remove-event'
+            )
+          );
+
+
+          renderEventsFeedTeacher(
+            user
+          );
+
+
+          showToast(
+            'Event removed.',
+            'success'
+          );
+
+        }
+      );
+
+    }
+  );
+}
+
+</script>
+
+</body>
+
+</html>

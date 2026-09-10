@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — EduPortal</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+  .account-menu-wrap {
+    position: relative;
+  }
+
+  .user-chip {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .user-chip-caret {
+    font-size: 10px;
+    margin-left: 5px;
+    opacity: 0.65;
+  }
+
+  .account-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 220px;
+    background: var(--card, #fff);
+    border: 1px solid rgba(120, 140, 170, 0.2);
+    border-radius: 14px;
+    box-shadow: 0 14px 35px rgba(20, 45, 80, 0.16);
+    padding: 8px;
+    z-index: 9999;
+  }
+
+  .account-dropdown.show {
+    display: block;
+  }
+
+  .account-dropdown-head {
+    padding: 10px 12px 12px;
+    border-bottom: 1px solid rgba(120, 140, 170, 0.15);
+    margin-bottom: 6px;
+  }
+
+  .account-dropdown-name {
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .account-dropdown-role {
+    font-size: 12px;
+    opacity: 0.65;
+    margin-top: 3px;
+  }
+
+  .account-dropdown-item {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    text-decoration: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .account-dropdown-item:hover {
+    background: rgba(70, 120, 210, 0.09);
+  }
+
+  .account-dropdown-item.logout-item {
+    color: #d62839;
+  }
+
+  [data-theme="dark"] .account-dropdown {
+    background: #172033;
+    color: #fff;
+    border-color: rgba(255,255,255,0.1);
+  }
+</style>
+</head>
+
+<body data-page="student-settings">
+
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a href="student-dashboard.html" class="brand">
+      <div class="ring-logo"></div>
+      <span class="brand-text-main">EduPortal</span>
+      <span class="brand-role">Student</span>
+    </a>
+
+    <button class="hamburger" data-hamburger>☰</button>
+
+    <div class="nav-links" data-nav-links>
+      <a href="student-dashboard.html" data-i18n="dashboard">Dashboard</a>
+      <a href="student-elearning.html" data-i18n="mySubjects">My Subjects</a>
+      <a href="student-calendar.html" data-i18n="calendar">Calendar</a>
+      <a href="student-academic.html" data-i18n="academicSystem">Academic System</a>
+    </div>
+
+    <div class="nav-right">
+
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode">
+        <span data-theme-icon>🌙</span>
+      </button>
+
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language">
+        <span data-lang-icon>AR</span>
+      </button>
+
+      <div class="account-menu-wrap">
+
+        <button
+          class="user-chip"
+          id="userMenuButton"
+          type="button">
+
+          <div class="user-avatar" id="userAvatar">--</div>
+
+          <span class="user-chip-name" id="userChipName">
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">▼</span>
+        </button>
+
+        <div class="account-dropdown" id="userMenu">
+
+          <div class="account-dropdown-head">
+            <div
+              class="account-dropdown-name"
+              id="dropdownUserName">
+              Student
+            </div>
+
+            <div class="account-dropdown-role">
+              Student Account
+            </div>
+          </div>
+
+          <a
+            class="account-dropdown-item"
+            href="student-settings.html">
+            ⚙️ Settings
+          </a>
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout>
+            🚪 Logout
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+
+<div class="container page-shell">
+
+  <div class="page-head">
+    <h1>Settings</h1>
+    <p>Edit Profile</p>
+  </div>
+
+  <div
+    class="dash-grid"
+    style="grid-template-columns: 1fr 1fr;">
+
+    <div class="panel">
+
+      <div class="panel-head">
+        <h3>👤 Edit Profile</h3>
+      </div>
+
+      <form id="profileForm" novalidate>
+
+        <div
+          class="form-msg"
+          id="profileFormMsg">
+        </div>
+
+        <div
+          class="field"
+          data-field="name">
+
+          <label for="pfName">
+            Full Name
+          </label>
+
+          <input
+            type="text"
+            id="pfName">
+
+          <div class="field-error">
+            Please enter your full name.
+          </div>
+
+        </div>
+
+
+        <div
+          class="field"
+          data-field="email">
+
+          <label for="pfEmail">
+            Email Address
+          </label>
+
+          <input
+            type="email"
+            id="pfEmail">
+
+          <div class="field-error">
+            Please enter a valid email address.
+          </div>
+
+        </div>
+
+
+        <div class="field">
+
+          <label>
+            Class Level
+          </label>
+
+          <input
+            type="text"
+            id="pfLevel"
+            disabled>
+
+          <div class="field-hint">
+            Your class level is advanced by your teacher or administration.
+          </div>
+
+        </div>
+
+
+        <div class="field">
+
+          <label>
+            School Type
+          </label>
+
+          <input
+            type="text"
+            id="pfSchoolType"
+            disabled>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block">
+          Save Changes
+        </button>
+
+      </form>
+
+    </div>
+
+
+    <div class="panel">
+
+      <div class="panel-head">
+        <h3>🔒 Change Password</h3>
+      </div>
+
+      <form id="passwordForm" novalidate>
+
+        <div
+          class="form-msg"
+          id="passwordFormMsg">
+        </div>
+
+
+        <div
+          class="field"
+          data-field="current">
+
+          <label for="pwCurrent">
+            Current Password
+          </label>
+
+          <input
+            type="password"
+            id="pwCurrent">
+
+          <div class="field-error">
+            Current password is incorrect.
+          </div>
+
+        </div>
+
+
+        <div
+          class="field"
+          data-field="new">
+
+          <label for="pwNew">
+            New Password
+          </label>
+
+          <input
+            type="password"
+            id="pwNew">
+
+          <div class="field-error">
+            New password must be at least 6 characters.
+          </div>
+
+        </div>
+
+
+        <div
+          class="field"
+          data-field="confirm">
+
+          <label for="pwConfirm">
+            Confirm New Password
+          </label>
+
+          <input
+            type="password"
+            id="pwConfirm">
+
+          <div class="field-error">
+            Passwords do not match.
+          </div>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block">
+          Change Password
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <h3>⚙️ More Settings</h3>
+    </div>
+
+    <p
+      class="text-muted"
+      style="font-size:13px;">
+      More settings will be added here in a future update.
+    </p>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+let CURRENT_STUDENT = null;
+
+
+/* =========================================================
+   STUDENT SETTINGS INIT
+========================================================= */
+
+function initStudentSettings() {
+
+  const user = requireAuth('student');
+
+  if (!user) return;
+
+  CURRENT_STUDENT = user;
+
+
+  document.getElementById('userAvatar').textContent =
+    initials(user.name);
+
+
+  document.getElementById('userChipName').textContent =
+    user.name;
+
+
+  document.getElementById('dropdownUserName').textContent =
+    user.name;
+
+
+  document.getElementById('pfName').value =
+    user.name || '';
+
+
+  document.getElementById('pfEmail').value =
+    user.email || '';
+
+
+  document.getElementById('pfLevel').value =
+    user.level || '';
+
+
+  document.getElementById('pfSchoolType').value =
+    user.schoolType === 'government'
+      ? 'Government / Public'
+      : 'Private';
+
+
+  initStudentSettingsMenu();
+
+
+  document
+    .getElementById('profileForm')
+    .addEventListener(
+      'submit',
+      async function (e) {
+
+        e.preventDefault();
+
+        const form = e.target;
+
+        clearAllFieldErrors(form);
+
+        hideFormMsg(
+          document.getElementById(
+            'profileFormMsg'
+          )
+        );
+
+
+        const name =
+          document
+            .getElementById('pfName')
+            .value
+            .trim();
+
+
+        const email =
+          document
+            .getElementById('pfEmail')
+            .value
+            .trim();
+
+
+        let valid = true;
+
+
+        if (name.length < 2) {
+
+          setFieldError(
+            form.querySelector(
+              '[data-field="name"]'
+            ),
+            'Please enter your full name.'
+          );
+
+          valid = false;
+        }
+
+
+        if (!isValidEmail(email)) {
+
+          setFieldError(
+            form.querySelector(
+              '[data-field="email"]'
+            ),
+            'Please enter a valid email address.'
+          );
+
+          valid = false;
+        }
+
+
+        if (!valid) return;
+
+
+        try {
+
+          CURRENT_STUDENT =
+            await updateProfileInfo({
+              name: name,
+              email: email
+            });
+
+
+          document.getElementById(
+            'userChipName'
+          ).textContent =
+            CURRENT_STUDENT.name;
+
+
+          document.getElementById(
+            'userAvatar'
+          ).textContent =
+            initials(
+              CURRENT_STUDENT.name
+            );
+
+
+          document.getElementById(
+            'dropdownUserName'
+          ).textContent =
+            CURRENT_STUDENT.name;
+
+
+          showFormMsg(
+            document.getElementById(
+              'profileFormMsg'
+            ),
+            'Profile updated.',
+            'success'
+          );
+
+
+          showToast(
+            'Profile updated.',
+            'success'
+          );
+
+        } catch (err) {
+
+          showFormMsg(
+            document.getElementById(
+              'profileFormMsg'
+            ),
+            err.message ||
+            'Could not update profile.',
+            'error'
+          );
+
+        }
+
+      }
+    );
+
+
+  document
+    .getElementById('passwordForm')
+    .addEventListener(
+      'submit',
+      async function (e) {
+
+        e.preventDefault();
+
+        const form = e.target;
+
+        clearAllFieldErrors(form);
+
+        hideFormMsg(
+          document.getElementById(
+            'passwordFormMsg'
+          )
+        );
+
+
+        const current =
+          document
+            .getElementById('pwCurrent')
+            .value;
+
+
+        const next =
+          document
+            .getElementById('pwNew')
+            .value;
+
+
+        const confirm =
+          document
+            .getElementById('pwConfirm')
+            .value;
+
+
+        let valid = true;
+
+
+        if (!current) {
+
+          setFieldError(
+            form.querySelector(
+              '[data-field="current"]'
+            ),
+            'Please enter your current password.'
+          );
+
+          valid = false;
+        }
+
+
+        if (next.length < 6) {
+
+          setFieldError(
+            form.querySelector(
+              '[data-field="new"]'
+            ),
+            'New password must be at least 6 characters.'
+          );
+
+          valid = false;
+        }
+
+
+        if (next !== confirm) {
+
+          setFieldError(
+            form.querySelector(
+              '[data-field="confirm"]'
+            ),
+            'Passwords do not match.'
+          );
+
+          valid = false;
+        }
+
+
+        if (!valid) return;
+
+
+        try {
+
+          await changePassword(
+            current,
+            next
+          );
+
+
+          form.reset();
+
+
+          showFormMsg(
+            document.getElementById(
+              'passwordFormMsg'
+            ),
+            'Password changed successfully.',
+            'success'
+          );
+
+
+          showToast(
+            'Password changed.',
+            'success'
+          );
+
+        } catch (err) {
+
+          if (
+            err.status === 400 ||
+            err.status === 401
+          ) {
+
+            setFieldError(
+              form.querySelector(
+                '[data-field="current"]'
+              ),
+              err.message ||
+              'Current password is incorrect.'
+            );
+
+            return;
+          }
+
+
+          showFormMsg(
+            document.getElementById(
+              'passwordFormMsg'
+            ),
+            err.message ||
+            'Could not change password.',
+            'error'
+          );
+
+        }
+
+      }
+    );
+
+}
+
+
+/* =========================================================
+   STUDENT ACCOUNT MENU
+========================================================= */
+
+function initStudentSettingsMenu() {
+
+  const button =
+    document.getElementById(
+      'userMenuButton'
+    );
+
+
+  const menu =
+    document.getElementById(
+      'userMenu'
+    );
+
+
+  if (!button || !menu) return;
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+      menu.classList.toggle(
+        'show'
+      );
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove(
+        'show'
+      );
+
+    }
+  );
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course — EduPortal</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .account-menu-wrap { position: relative; }
+  .user-chip { border: none; cursor: pointer; font-family: inherit; }
+  .user-chip:hover { opacity: 0.9; }
+  .user-chip-caret { font-size: 10px; margin-left: 5px; opacity: 0.65; }
+  .account-dropdown {
+    display: none; position: absolute; right: 0; top: calc(100% + 10px);
+    width: 220px; background: var(--surface, #fff); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow-lg); padding: 8px; z-index: 9999;
+  }
+  .account-dropdown.show { display: block; }
+  .account-dropdown-head { padding: 10px 12px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .account-dropdown-name { font-weight: 800; font-size: 14px; }
+  .account-dropdown-role { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .account-dropdown-item {
+    width: 100%; box-sizing: border-box; display: flex; gap: 9px; align-items: center;
+    padding: 10px 12px; border: none; border-radius: 9px; background: transparent;
+    text-decoration: none; color: var(--text); font-family: inherit; font-size: 13.5px;
+    cursor: pointer; text-align: left;
+  }
+  .account-dropdown-item:hover { background: var(--surface-2); }
+  .account-dropdown-item.logout-item { color: var(--danger); }
+</style>
+
+</head>
+<body data-page="student-course">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="student-dashboard.html" class="brand">
+      <div class="ring-logo"></div>
+      <span class="brand-text-main">EduPortal</span> <span class="brand-role">Student</span>
+    </a>
+    <button class="hamburger" data-hamburger>☰</button>
+    <div class="nav-links" data-nav-links>
+      <a href="student-dashboard.html" data-i18n="dashboard">Dashboard</a>
+      <a href="student-elearning.html" class="active" data-i18n="mySubjects">My Subjects</a>
+      <a href="student-calendar.html" data-i18n="calendar">Calendar</a>
+      <a href="student-academic.html" data-i18n="academicSystem">Academic System</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" data-theme-toggle title="Light / Dark mode" aria-label="Toggle theme"><span data-theme-icon>🌙</span></button>
+      <button class="icon-btn" data-lang-toggle title="Switch language"><span data-lang-icon>AR</span></button>
+      <div class="account-menu-wrap">
+        <button class="user-chip" id="userMenuButton" type="button">
+          <div class="user-avatar" id="userAvatar">--</div>
+          <span class="user-chip-name" id="userChipName">Loading…</span>
+          <span class="user-chip-caret">▼</span>
+        </button>
+        <div class="account-dropdown" id="userMenu">
+          <div class="account-dropdown-head">
+            <div class="account-dropdown-name" id="dropdownUserName">Student</div>
+            <div class="account-dropdown-role">Student Account</div>
+          </div>
+          <a class="account-dropdown-item" href="student-settings.html">⚙️ Settings</a>
+          <button type="button" class="account-dropdown-item logout-item" data-logout>🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container page-shell">
+  <a href="student-elearning.html" class="link-btn" style="display:inline-block; margin:18px 0 4px; font-size:12.5px; font-weight:700; color:var(--blue);" data-i18n="backToSubjects">← Back to Subjects</a>
+
+  <div class="page-head" style="padding-top:6px;">
+    <h1 id="courseTitle">Course</h1>
+    <p id="courseMeta">Teacher · Track</p>
+  </div>
+
+  <div class="course-detail-tabs">
+    <button type="button" class="active" data-detail-tab="course" data-i18n="course">Course</button>
+    <button type="button" data-detail-tab="quizzes" data-i18n="quizzes">Quizzes</button>
+    <button type="button" data-detail-tab="homework" data-i18n="homework">Homework</button>
+    <button type="button" data-detail-tab="grades" data-i18n="grades">Grades</button>
+    <button type="button" data-detail-tab="attendance" data-i18n="attendance">Attendance</button>
+  </div>
+
+  <div id="detailTabCourse">
+    <div class="flex-between mt-8" style="margin-bottom:10px;">
+      <span></span>
+      <a href="#" class="collapse-all-link" id="collapseAllLink">Collapse all</a>
+    </div>
+    <div id="accordionWrap"></div>
+  </div>
+
+  <div id="detailTabQuizzes" class="panel" style="display:none;">
+    <div id="quizzesListStudent"></div>
+    <div id="quizActiveSession" style="display:none;">
+      <h3 id="activeQuizTitle" style="margin-bottom:6px;"></h3>
+      <p class="text-muted" style="font-size:12px; margin-bottom:10px;" id="quizModeNotice"></p>
+      <div class="timer-display" id="quizTimerDisplay">00:00</div>
+      <div id="quizQuestionsList" style="margin-bottom:16px;"></div>
+      <button class="btn btn-danger btn-block" id="submitQuizBtn" data-i18n="submitQuiz">Submit Quiz</button>
+    </div>
+  </div>
+
+  <div id="detailTabHomework" class="panel" style="display:none;">
+    <div id="homeworkListStudent"></div>
+  </div>
+
+  <div id="detailTabGrades" class="panel" style="display:none;">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Assignment / Component</th><th>Score</th><th>Date</th></tr></thead>
+        <tbody id="gradesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="detailTabAttendance" class="panel" style="display:none;">
+    <div class="metric-panel mt-8" style="margin-bottom:14px;">
+      <div class="metric-row">
+        <div class="metric-left"><div class="metric-icon tone-green">✅</div><div><div class="metric-label">Present</div><div class="metric-value" id="attPresentCount">0</div></div></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-left"><div class="metric-icon tone-red">🚫</div><div><div class="metric-label">Absent</div><div class="metric-value" id="attAbsentCount">0</div></div></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="attendanceTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Enter Quiz Code Modal -->
+<div class="modal-overlay" id="quizCodeModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeQuizCodeModalBtn">✕</button>
+    <h2>Start Quiz</h2>
+    <p class="modal-sub" id="quizCodeModalSub">Enter the access code your teacher gave you to begin.</p>
+    <form id="quizCodeForm" novalidate>
+      <div class="form-msg" id="quizCodeMsg"></div>
+      <div class="field" data-field="code">
+        <label for="quizCodeInput">Quiz Access Code</label>
+        <input type="text" id="quizCodeInput" placeholder="e.g. QZ-CHAP-482" style="text-transform:uppercase; letter-spacing:.05em; font-weight:700;">
+        <div class="field-error">That code doesn't match this quiz.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Start Quiz</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* =========================================================
+   student-course.html — full-page version of what used to be
+   the "course detail" modal on the My Subjects grid.
+   ========================================================= */
+let CURRENT_STUDENT = null;
+let ACTIVE_QUIZ = null;
+let ACTIVE_SUBJECT = null;
+let QUIZ_TIMER_INTERVAL = null;
+let QUIZ_DEADLINE = null;
+
+function getStudentCourseCode() {
+  const params = new URLSearchParams(window.location.search);
+  let code = params.get('code');
+
+  if (!code) {
+    code = localStorage.getItem('sp_selected_subject_code');
+  }
+
+  return code ? String(code).trim().toUpperCase() : null;
+}
+
+async function loadStudentCourse() {
+  const code = getStudentCourseCode();
+
+  if (!code) {
+    throw new Error('Course code is missing.');
+  }
+
+  await refreshSubjectsFromBackend();
+
+  const subject = getSubjects().find(function (item) {
+    return String(item.code || '').trim().toUpperCase() === code;
+  });
+
+  if (!subject) {
+    throw new Error('You are not enrolled in this course, or the course could not be found.');
+  }
+
+  localStorage.setItem('sp_selected_subject_code', subject.code);
+  return subject;
+}
+
+async function initStudentCourse() {
+  const user = requireAuth('student');
+  if (!user) return;
+
+  CURRENT_STUDENT = user;
+
+  document.getElementById('userAvatar').textContent = initials(user.name);
+  document.getElementById('userChipName').textContent = user.name;
+  document.getElementById('dropdownUserName').textContent = user.name;
+  initStudentAccountMenu();
+
+  let subject;
+
+  try {
+    subject = await loadStudentCourse();
+  } catch (error) {
+    console.error('Student course load error:', error);
+    document.getElementById('courseTitle').textContent = 'Could not open course';
+    document.getElementById('courseMeta').textContent = error.message || 'Course could not be loaded.';
+    showToast(error.message || 'Could not load this course.', 'error');
+    return;
+  }
+
+  document.querySelectorAll('[data-detail-tab]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      document.querySelectorAll('[data-detail-tab]').forEach(function (b) {
+        b.classList.remove('active');
+      });
+
+      btn.classList.add('active');
+
+      const tab = btn.getAttribute('data-detail-tab');
+
+      document.getElementById('detailTabCourse').style.display = tab === 'course' ? 'block' : 'none';
+      document.getElementById('detailTabQuizzes').style.display = tab === 'quizzes' ? 'block' : 'none';
+      document.getElementById('detailTabHomework').style.display = tab === 'homework' ? 'block' : 'none';
+      document.getElementById('detailTabGrades').style.display = tab === 'grades' ? 'block' : 'none';
+      document.getElementById('detailTabAttendance').style.display = tab === 'attendance' ? 'block' : 'none';
+
+      if (tab === 'grades') {
+        await renderStudentGrades(subject.code);
+      }
+
+      if (tab === 'attendance') {
+        await renderStudentAttendance(subject.code);
+      }
+    });
+  });
+
+  document.getElementById('collapseAllLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.querySelectorAll('#accordionWrap .accordion-section').forEach(function (s) {
+      s.classList.remove('open');
+    });
+  });
+
+  const quizCodeOverlay = document.getElementById('quizCodeModalOverlay');
+
+  document.getElementById('closeQuizCodeModalBtn').addEventListener('click', function () {
+    quizCodeOverlay.classList.remove('show');
+  });
+
+  quizCodeOverlay.addEventListener('click', function (e) {
+    if (e.target === quizCodeOverlay) {
+      quizCodeOverlay.classList.remove('show');
+    }
+  });
+
+  document.getElementById('quizCodeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('quizCodeMsg'));
+
+    if (!ACTIVE_QUIZ) return;
+
+    const entered = document.getElementById('quizCodeInput').value.trim().toUpperCase();
+
+    if (entered !== String(ACTIVE_QUIZ.code || '').toUpperCase()) {
+      setFieldError(form.querySelector('[data-field="code"]'), "That code doesn't match this quiz.");
+      return;
+    }
+
+    quizCodeOverlay.classList.remove('show');
+    startQuizSession(ACTIVE_QUIZ);
+  });
+
+  document.getElementById('submitQuizBtn').addEventListener('click', function () {
+    endQuizSession('submitted');
+  });
+
+  await renderCoursePage(subject);
+}
+
+async function renderCoursePage(subject) {
+  document.getElementById('courseTitle').textContent = subject.name + (subject.section ? ' — Section ' + subject.section : '');
+  document.title = subject.name + ' — EduPortal';
+  document.getElementById('courseMeta').textContent = subject.teacherName + ' · ' + subject.track + ' · ' + subject.level + ' · Code: ' + subject.code;
+  ACTIVE_SUBJECT = subject;
+
+  const sections = [
+    { key: 'syllabus', title: 'Syllabus', items: subject.syllabus || [] },
+    { key: 'textbook', title: 'Textbook Reference', items: subject.textbook || [] },
+    { key: 'slides', title: 'Slides', items: subject.slides || [] }
+  ];
+
+  document.getElementById('accordionWrap').innerHTML = sections.map(function (sec, i) {
+    return '<div class="accordion-section' + (i === 0 ? ' open' : '') + '" data-acc="' + sec.key + '">' +
+      '<div class="accordion-head"><h4>' + sec.title + '</h4><span class="accordion-arrow">▾</span></div>' +
+      '<div class="accordion-body">' +
+        (sec.items.length
+          ? sec.items.map(function (it) {
+              const icon = it.type === 'LINK' ? '🔗' : '📄';
+              const href = it.type === 'LINK' ? it.url : (it.dataUrl || null);
+              const inner = icon + ' ' + escapeHtml(it.label) + '<span class="resource-tag">' + it.type + '</span>';
+              return href
+                ? '<a class="resource-row" href="' + href + '" target="_blank" rel="noopener">' + inner + '</a>'
+                : '<div class="resource-row" style="cursor:default;">' + inner + '<span class="resource-tag" style="margin-left:6px;">no file stored</span></div>';
+            }).join('')
+          : '<p class="text-muted" style="font-size:12.5px; padding:8px 0;">No materials posted yet.</p>') +
+      '</div></div>';
+  }).join('');
+
+  document.querySelectorAll('#accordionWrap .accordion-head').forEach(function (head) {
+    head.addEventListener('click', function () { head.closest('.accordion-section').classList.toggle('open'); });
+  });
+
+  renderQuizzesTabList(subject);
+
+  const homework = subject.homework || [];
+  document.getElementById('homeworkListStudent').innerHTML = homework.length
+    ? homework.slice().sort(function (a, b) { return new Date(a.dueAt) - new Date(b.dueAt); }).map(function (h) {
+        const status = homeworkStatus(h);
+        const statusLabel = status === 'open' ? 'Open' : status === 'upcoming' ? 'Upcoming' : 'Overdue';
+        const questionsHtml = (h.questions || []).length
+          ? '<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">' +
+            h.questions.map(function (q, i) {
+              const att = q.attachment
+                ? (q.attachment.dataUrl
+                    ? '<a href="' + q.attachment.dataUrl + '" target="_blank" rel="noopener" style="color:var(--blue); font-size:12px; font-weight:600;">📎 ' + escapeHtml(q.attachment.fileName || 'attachment') + '</a>'
+                    : '<span style="font-size:12px; color:var(--muted);">📎 ' + escapeHtml(q.attachment.fileName || 'attachment') + ' (no file stored)</span>')
+                : '';
+              return '<div style="font-size:12.5px; padding:4px 0;">' + (i + 1) + '. ' + escapeHtml(q.text) + (att ? '<br>' + att : '') + '</div>';
+            }).join('') + '</div>'
+          : '';
+        return '<div class="content-row" style="align-items:flex-start;"><div class="content-row-main">' +
+          '<div class="content-row-icon">📚</div>' +
+          '<div><div class="content-row-title">' + escapeHtml(h.title) + ' <span class="status-pill status-' + status + '">' + statusLabel + '</span></div>' +
+          '<div class="content-row-sub">Opens ' + new Date(h.startAt).toLocaleString() + ' · Due ' + new Date(h.dueAt).toLocaleString() + '</div>' +
+          (h.description ? '<div class="content-row-sub" style="margin-top:6px; color:var(--text);">' + escapeHtml(h.description) + '</div>' : '') +
+          questionsHtml +
+          '</div></div></div>';
+      }).join('')
+    : '<p class="text-muted" style="font-size:12.5px;">No homework has been assigned for this course yet.</p>';
+
+  await renderStudentGrades(subject.code);
+  await renderStudentAttendance(subject.code);
+
+}
+
+async function renderStudentGrades(code) {
+  const tbody = document.getElementById('gradesTableBody');
+
+  tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Loading grades…</td></tr>';
+
+  try {
+    const grades = await apiFetch(
+      '/subjects/' + encodeURIComponent(code) + '/grades'
+    );
+
+    if (!Array.isArray(grades) || !grades.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="text-muted">No grades have been posted for this course yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = grades.map(function (grade) {
+      return '<tr>' +
+        '<td>' + escapeHtml(grade.label || '') + '</td>' +
+        '<td>' + Number(grade.score) + '%</td>' +
+        '<td>' + new Date(grade.date).toLocaleDateString() + '</td>' +
+        '</tr>';
+    }).join('');
+
+  } catch (error) {
+    console.error('Student grades error:', error);
+    tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Could not load grades: ' +
+      escapeHtml(error.message || 'Unknown error') + '</td></tr>';
+  }
+}
+
+async function renderStudentAttendance(code) {
+  const tbody = document.getElementById('attendanceTableBody');
+
+  tbody.innerHTML = '<tr><td colspan="2" class="text-muted">Loading attendance…</td></tr>';
+
+  try {
+    const records = await apiFetch(
+      '/subjects/' + encodeURIComponent(code) + '/attendance'
+    );
+
+    const attendance = Array.isArray(records) ? records : [];
+
+    const presentCount = attendance.filter(function (record) {
+      return record.status === 'present';
+    }).length;
+
+    const absentCount = attendance.filter(function (record) {
+      return record.status === 'absent';
+    }).length;
+
+    document.getElementById('attPresentCount').textContent = presentCount;
+    document.getElementById('attAbsentCount').textContent = absentCount;
+
+    if (!attendance.length) {
+      tbody.innerHTML = '<tr><td colspan="2" class="text-muted">No attendance has been recorded for this course yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = attendance.map(function (record) {
+      return '<tr>' +
+        '<td>' + new Date(record.date).toLocaleDateString() + '</td>' +
+        '<td>' +
+          (record.status === 'present'
+            ? '<span class="badge badge-success">Present</span>'
+            : '<span class="badge badge-danger">Absent</span>') +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+  } catch (error) {
+    console.error('Student attendance error:', error);
+    tbody.innerHTML = '<tr><td colspan="2" class="text-muted">Could not load attendance: ' +
+      escapeHtml(error.message || 'Unknown error') + '</td></tr>';
+  }
+}
+
+function renderQuizzesTabList(subject) {
+  ACTIVE_SUBJECT = subject;
+  const quizzes = subject.quizzes || [];
+  document.getElementById('quizzesListStudent').innerHTML = quizzes.length
+    ? quizzes.map(function (q) {
+        const lockedOut = isStudentLockedOut(q, CURRENT_STUDENT.id);
+        const submitted = q.submissions && q.submissions[CURRENT_STUDENT.id];
+        const modeLabel = q.mode === 'locked' ? '🔒 Locked mode' : '🔓 Free mode';
+        let actionHtml;
+        if (lockedOut) {
+          actionHtml = '<span class="status-pill status-overdue">Locked out — ask your teacher</span>';
+        } else if (submitted) {
+          actionHtml = '<span class="status-pill status-open">Submitted' + (submitted.autoScore !== null ? ' · ' + submitted.autoScore + '%' : '') + '</span> <button class="btn btn-outline btn-sm" data-start-quiz="' + q.id + '">Retake</button>';
+        } else {
+          actionHtml = '<button class="btn btn-primary btn-sm" data-start-quiz="' + q.id + '">Start</button>';
+        }
+        return '<div class="content-row" style="flex-wrap:wrap;"><div class="content-row-main">' +
+          '<div class="content-row-icon">📝</div>' +
+          '<div><div class="content-row-title">' + escapeHtml(q.title) + '</div>' +
+          '<div class="content-row-sub">⏱ ' + q.timeLimitMinutes + ' minutes · ' + modeLabel + '</div></div></div>' +
+          '<div class="content-row-actions">' + actionHtml + '</div></div>';
+      }).join('')
+    : '<p class="text-muted" style="font-size:12.5px;">No quizzes or exams have been posted for this course yet.</p>';
+
+  document.querySelectorAll('[data-start-quiz]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const quiz = (subject.quizzes || []).find(function (q) { return q.id === btn.getAttribute('data-start-quiz'); });
+      if (!quiz) return;
+      if (isStudentLockedOut(quiz, CURRENT_STUDENT.id)) {
+        showToast('You are locked out of this quiz. Your teacher needs to authorize a retry first.', 'error');
+        return;
+      }
+      ACTIVE_QUIZ = quiz;
+      document.getElementById('quizCodeModalSub').textContent = 'Enter the access code your teacher gave you for "' + quiz.title + '".';
+      document.getElementById('quizCodeForm').reset();
+      clearAllFieldErrors(document.getElementById('quizCodeForm'));
+      hideFormMsg(document.getElementById('quizCodeMsg'));
+      document.getElementById('quizCodeModalOverlay').classList.add('show');
+    });
+  });
+}
+
+function startQuizSession(quiz) {
+  document.getElementById('quizzesListStudent').style.display = 'none';
+  document.getElementById('quizActiveSession').style.display = 'block';
+  document.getElementById('activeQuizTitle').textContent = quiz.title;
+  document.getElementById('quizModeNotice').textContent = quiz.mode === 'locked'
+    ? '🔒 Locked mode — leaving this page or switching tabs will end your attempt. Your teacher must authorize a retry.'
+    : '🔓 Free mode — you can navigate away and come back before time runs out.';
+
+  const questions = quiz.questions || [];
+  document.getElementById('quizQuestionsList').innerHTML = questions.length
+    ? questions.map(function (q, i) {
+        const attachmentHtml = q.attachment
+          ? (q.attachment.dataUrl
+              ? '<a href="' + q.attachment.dataUrl + '" target="_blank" rel="noopener" class="resource-row" style="border:none; padding:6px 0;">📎 ' + escapeHtml(q.attachment.fileName || 'attachment') + '</a>'
+              : '<div class="content-row-sub">📎 ' + escapeHtml(q.attachment.fileName || 'attachment') + ' (no file stored)</div>')
+          : '';
+        let answerHtml;
+        if (q.type === 'mcq') {
+          answerHtml = q.options.map(function (opt, oi) {
+            return '<label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:13.5px; cursor:pointer;">' +
+              '<input type="radio" name="qans_' + q.id + '" value="' + oi + '"> ' + escapeHtml(opt) + '</label>';
+          }).join('');
+        } else {
+          answerHtml = '<textarea data-short-answer="' + q.id + '" placeholder="Type your answer…" style="margin-top:6px;"></textarea>';
+        }
+        return '<div class="panel" style="box-shadow:none; border:1px solid var(--border); margin-bottom:12px;">' +
+          '<div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">' + (i + 1) + '. ' + escapeHtml(q.text) + '</div>' +
+          attachmentHtml + answerHtml + '</div>';
+      }).join('')
+    : '<p class="text-muted" style="font-size:12.5px;">This quiz has no questions yet — just submit when you\'re ready.</p>';
+
+  QUIZ_DEADLINE = Date.now() + quiz.timeLimitMinutes * 60 * 1000;
+  updateQuizTimerDisplay();
+  QUIZ_TIMER_INTERVAL = setInterval(function () {
+    const remaining = QUIZ_DEADLINE - Date.now();
+    if (remaining <= 0) { endQuizSession('time-up'); return; }
+    updateQuizTimerDisplay();
+  }, 1000);
+
+  if (quiz.mode === 'locked') {
+    document.addEventListener('visibilitychange', handleQuizVisibilityChange);
+    window.addEventListener('blur', handleQuizBlur);
+  }
+}
+
+function handleQuizVisibilityChange() {
+  if (document.hidden && ACTIVE_QUIZ) { endQuizSession('left-page'); }
+}
+function handleQuizBlur() {
+  if (ACTIVE_QUIZ) { endQuizSession('left-page'); }
+}
+
+function updateQuizTimerDisplay() {
+  const remaining = Math.max(0, QUIZ_DEADLINE - Date.now());
+  const mins = Math.floor(remaining / 60000);
+  const secs = Math.floor((remaining % 60000) / 1000);
+  document.getElementById('quizTimerDisplay').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+}
+
+function collectQuizAnswers(quiz) {
+  const answers = {};
+  (quiz.questions || []).forEach(function (q) {
+    if (q.type === 'mcq') {
+      const checked = document.querySelector('input[name="qans_' + q.id + '"]:checked');
+      if (checked) answers[q.id] = parseInt(checked.value, 10);
+    } else {
+      const el = document.querySelector('[data-short-answer="' + q.id + '"]');
+      if (el && el.value.trim()) answers[q.id] = el.value.trim();
+    }
+  });
+  return answers;
+}
+
+function endQuizSession(reason) {
+  clearInterval(QUIZ_TIMER_INTERVAL);
+  QUIZ_TIMER_INTERVAL = null;
+  document.removeEventListener('visibilitychange', handleQuizVisibilityChange);
+  window.removeEventListener('blur', handleQuizBlur);
+
+  document.getElementById('quizActiveSession').style.display = 'none';
+  document.getElementById('quizzesListStudent').style.display = 'block';
+
+  if (!ACTIVE_QUIZ) return;
+  const quiz = ACTIVE_QUIZ;
+
+  if (reason === 'left-page' && quiz.mode === 'locked') {
+    lockOutStudent(ACTIVE_SUBJECT.code, quiz.id, CURRENT_STUDENT.id, 'left the quiz page');
+    showToast('You left the quiz page — your attempt was ended. Ask your teacher to authorize a retry.', 'error');
+  } else {
+    const answers = collectQuizAnswers(quiz);
+    const sub = recordQuizSubmission(ACTIVE_SUBJECT.code, quiz.id, CURRENT_STUDENT.id, answers, reason);
+    if (sub && sub.autoScore !== null) showToast('Quiz submitted — auto-graded score: ' + sub.autoScore + '%.', 'success');
+    else showToast(reason === 'time-up' ? "Time's up — quiz submitted automatically." : 'Quiz submitted.', reason === 'time-up' ? 'error' : 'success');
+  }
+
+  ACTIVE_QUIZ = null;
+  if (ACTIVE_SUBJECT) {
+    const refreshed = getSubjects().find(function (s) { return s.code === ACTIVE_SUBJECT.code; });
+    if (refreshed) renderQuizzesTabList(refreshed);
+  }
+}
+
+function initStudentAccountMenu() {
+  const button = document.getElementById('userMenuButton');
+  const menu = document.getElementById('userMenu');
+  if (!button || !menu) return;
+
+  button.addEventListener('click', function (event) {
+    event.stopPropagation();
+    menu.classList.toggle('show');
+  });
+
+  menu.addEventListener('click', function (event) {
+    event.stopPropagation();
+  });
+
+  document.addEventListener('click', function () {
+    menu.classList.remove('show');
+  });
+}
+</script>
+</body>
+</html>

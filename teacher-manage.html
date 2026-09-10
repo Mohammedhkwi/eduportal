@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Manage Subjects — EduPortal</title>
+
+  <link
+    rel="stylesheet"
+    href="styles.css"
+  >
+
+  <style>
+    .account-menu-wrap {
+      position: relative;
+    }
+
+    .user-chip {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .user-chip-caret {
+      font-size: 10px;
+      margin-left: 5px;
+      opacity: 0.65;
+    }
+
+    .account-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: 220px;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 8px;
+      z-index: 9999;
+    }
+
+    .account-dropdown.show {
+      display: block;
+    }
+
+    .account-dropdown-head {
+      padding: 10px 12px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .account-dropdown-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .account-dropdown-role {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .account-dropdown-item {
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .account-dropdown-item:hover {
+      background: var(--surface-2);
+    }
+
+    .account-dropdown-item.logout-item {
+      color: var(--danger);
+    }
+  </style>
+</head>
+
+
+<body data-page="teacher-manage">
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<nav class="navbar">
+
+  <div class="nav-inner">
+
+    <a
+      href="teacher-dashboard.html"
+      class="brand"
+    >
+
+      <div class="ring-logo"></div>
+
+      <span class="brand-text-main">
+        EduPortal
+      </span>
+
+      <span class="brand-role">
+        Teacher
+      </span>
+
+    </a>
+
+
+    <button
+      class="hamburger"
+      data-hamburger
+    >
+      ☰
+    </button>
+
+
+    <div
+      class="nav-links"
+      data-nav-links
+    >
+
+      <a
+        href="teacher-dashboard.html"
+        data-i18n="dashboard"
+      >
+        Dashboard
+      </a>
+
+
+      <a
+        href="teacher-manage.html"
+        class="active"
+        data-i18n="manageSubjects"
+      >
+        Manage Subjects
+      </a>
+
+
+      <a
+        href="teacher-timetable.html"
+        data-i18n="timetable"
+      >
+        Timetable
+      </a>
+
+    </div>
+
+
+    <div class="nav-right">
+
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode"
+      >
+        <span data-theme-icon>🌙</span>
+      </button>
+
+
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language"
+      >
+        <span data-lang-icon>AR</span>
+      </button>
+
+
+      <div class="account-menu-wrap">
+
+        <button
+          type="button"
+          class="user-chip"
+          id="teacherUserMenuButton"
+        >
+
+          <div
+            class="user-avatar"
+            id="userAvatar"
+          >
+            --
+          </div>
+
+          <span
+            class="user-chip-name"
+            id="userChipName"
+          >
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">
+            ▼
+          </span>
+
+        </button>
+
+
+        <div
+          class="account-dropdown"
+          id="teacherUserMenu"
+        >
+
+          <div class="account-dropdown-head">
+
+            <div
+              class="account-dropdown-name"
+              id="dropdownTeacherName"
+            >
+              Teacher
+            </div>
+
+            <div class="account-dropdown-role">
+              Teacher Account
+            </div>
+
+          </div>
+
+
+          <a
+            class="account-dropdown-item"
+            href="teacher-settings.html"
+          >
+            ⚙️ Settings
+          </a>
+
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout
+          >
+            🚪 Logout
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+
+<!-- =========================================================
+     PAGE
+========================================================= -->
+
+<div class="container page-shell">
+
+  <div class="page-head">
+
+    <h1>
+      Manage Subjects &amp; Access Codes
+    </h1>
+
+    <p>
+      Create a subject, choose its sections and weekly schedule,
+      then open each one to add content, grades, and attendance.
+    </p>
+
+  </div>
+
+
+  <div
+    class="dash-grid"
+    style="grid-template-columns:1fr 1.4fr;"
+  >
+
+
+    <!-- =====================================================
+         CREATE SUBJECT
+    ====================================================== -->
+
+    <div class="panel">
+
+      <div class="panel-head">
+
+        <h3>
+          ➕
+          <span data-i18n="createNewSubject">
+            Create New Subject
+          </span>
+        </h3>
+
+      </div>
+
+
+      <form
+        id="createSubjectForm"
+        novalidate
+      >
+
+        <div
+          class="form-msg"
+          id="createSubjectMsg"
+        ></div>
+
+
+        <!-- NAME -->
+
+        <div
+          class="field"
+          data-field="name"
+        >
+
+          <label
+            for="subjName"
+            data-i18n="subjectName"
+          >
+            Subject Name
+          </label>
+
+          <input
+            type="text"
+            id="subjName"
+            placeholder="e.g. Advanced Chemistry"
+          >
+
+          <div class="field-error">
+            Please enter a subject name (min. 3 characters).
+          </div>
+
+        </div>
+
+
+        <!-- LEVEL -->
+
+        <div
+          class="field"
+          data-field="level"
+        >
+
+          <label
+            for="subjLevel"
+            data-i18n="gradeLevel"
+          >
+            Grade / Class Level
+          </label>
+
+          <select id="subjLevel">
+
+            <option value="Grade 9">
+              Grade 9
+            </option>
+
+            <option
+              value="Grade 10"
+              selected
+            >
+              Grade 10
+            </option>
+
+            <option value="Grade 11">
+              Grade 11
+            </option>
+
+            <option value="Grade 12">
+              Grade 12
+            </option>
+
+            <option value="Freshman">
+              Freshman (University)
+            </option>
+
+            <option value="Sophomore">
+              Sophomore (University)
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- TRACK -->
+
+        <div
+          class="field"
+          data-field="track"
+        >
+
+          <label
+            for="subjTrack"
+            data-i18n="category"
+          >
+            Category / Track
+          </label>
+
+
+          <select id="subjTrack">
+
+            <option value="Mathematics">
+              Mathematics
+            </option>
+
+            <option value="Science">
+              Science
+            </option>
+
+            <option value="Languages">
+              Languages
+            </option>
+
+            <option value="Social Studies">
+              Social Studies
+            </option>
+
+            <option value="Computer Science">
+              Computer Science
+            </option>
+
+            <option value="Arts">
+              Arts
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+
+        <div
+          class="field"
+          data-field="description"
+        >
+
+          <label
+            for="subjDesc"
+            data-i18n="description"
+          >
+            Description
+          </label>
+
+          <textarea
+            id="subjDesc"
+            placeholder="Briefly describe this subject…"
+          ></textarea>
+
+          <div class="field-error">
+            Please add a short description (min. 10 characters).
+          </div>
+
+        </div>
+
+
+        <!-- SECTIONS -->
+
+        <div
+          class="field"
+          data-field="sections"
+        >
+
+          <label
+            for="subjSections"
+            data-i18n="numberOfSections"
+          >
+            Number of Sections
+          </label>
+
+          <input
+            type="number"
+            id="subjSections"
+            min="1"
+            max="10"
+            value="1"
+          >
+
+          <div class="field-hint">
+            Choosing more than one creates a separate subject
+            for each section (شعبة).
+          </div>
+
+        </div>
+
+
+        <div
+          class="field"
+          data-field="sectionNames"
+          id="sectionNamesField"
+          style="display:none;"
+        >
+
+          <label
+            for="subjSectionNames"
+            data-i18n="sectionNames"
+          >
+            Section Names (comma-separated)
+          </label>
+
+          <input
+            type="text"
+            id="subjSectionNames"
+            placeholder="e.g. A, B, C"
+          >
+
+          <div class="field-hint">
+            Leave blank to auto-name them A, B, C…
+          </div>
+
+        </div>
+
+
+        <!-- SCHEDULE -->
+
+        <div class="field">
+
+          <label data-i18n="weeklySchedule">
+            Weekly Schedule
+          </label>
+
+          <div id="scheduleSlotsWrap"></div>
+
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            id="addScheduleSlotBtn"
+            data-i18n="addScheduleSlot"
+          >
+            ➕ Add a Class Time
+          </button>
+
+          <div class="field-hint">
+            Optional. This schedule can later be used by the
+            timetable and student calendar.
+          </div>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block mt-16"
+          id="createSubjectBtn"
+        >
+          Generate Subject &amp; Access Code
+        </button>
+
+      </form>
+
+
+      <!-- GENERATED CODE -->
+
+      <div
+        class="code-display"
+        id="newCodeBox"
+        style="display:none;"
+      >
+
+        <div>
+
+          <div
+            style="
+              font-size:11px;
+              color:var(--muted);
+              font-weight:700;
+              text-transform:uppercase;
+            "
+          >
+            New Access Code(s)
+          </div>
+
+          <div
+            class="code-text"
+            id="newCodeText"
+          >
+            —
+          </div>
+
+        </div>
+
+
+        <button
+          class="btn btn-ghost btn-sm"
+          id="copyCodeBtn"
+        >
+          📋 Copy
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUBJECT LIST
+    ====================================================== -->
+
+    <div class="panel">
+
+      <div class="panel-head">
+
+        <h3>
+          📗
+          <span data-i18n="yourSubjects">
+            Your Subjects &amp; Codes
+          </span>
+        </h3>
+
+      </div>
+
+
+      <p
+        class="text-muted"
+        style="
+          font-size:12.5px;
+          margin-bottom:6px;
+        "
+      >
+        Open a subject's own page to add materials, quizzes,
+        homework, mark attendance, and manage its roster.
+      </p>
+
+
+      <div class="table-wrap">
+
+        <table
+          class="data-table"
+          id="subjectsTable"
+        >
+
+          <thead>
+
+            <tr>
+
+              <th>
+                Subject
+              </th>
+
+              <th>
+                Code
+              </th>
+
+              <th>
+                Level
+              </th>
+
+              <th>
+                Enrolled
+              </th>
+
+              <th>
+                Actions
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+
+<script>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let CURRENT_TEACHER = null;
+
+let SLOT_COUNTER = 0;
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+async function initTeacherManage() {
+
+  const user =
+    requireAuth(
+      'teacher'
+    );
+
+
+  if (!user) {
+    return;
+  }
+
+
+  CURRENT_TEACHER =
+    user;
+
+
+  document
+    .getElementById(
+      'userAvatar'
+    )
+    .textContent =
+      initials(
+        user.name
+      );
+
+
+  document
+    .getElementById(
+      'userChipName'
+    )
+    .textContent =
+      user.name;
+
+
+  document
+    .getElementById(
+      'dropdownTeacherName'
+    )
+    .textContent =
+      user.name;
+
+
+  initTeacherAccountMenu();
+
+
+  /*
+    Load teacher subjects from backend.
+
+    GET /api/subjects/mine
+  */
+
+  try {
+
+    await refreshSubjectsFromBackend();
+
+  } catch (error) {
+
+    console.error(
+      'Could not refresh teacher subjects:',
+      error
+    );
+
+
+    showToast(
+      error.message ||
+      'Could not load your subjects.',
+      'error'
+    );
+
+  }
+
+
+  renderSubjectsTable();
+
+
+  addScheduleSlotRow();
+
+
+  document
+    .getElementById(
+      'createSubjectForm'
+    )
+    .addEventListener(
+      'submit',
+      handleCreateSubject
+    );
+
+
+  document
+    .getElementById(
+      'addScheduleSlotBtn'
+    )
+    .addEventListener(
+      'click',
+      function () {
+
+        addScheduleSlotRow();
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      'subjSections'
+    )
+    .addEventListener(
+      'input',
+      function () {
+
+        document
+          .getElementById(
+            'sectionNamesField'
+          )
+          .style.display =
+
+            parseInt(
+              this.value,
+              10
+            ) > 1
+
+              ? 'block'
+              : 'none';
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      'copyCodeBtn'
+    )
+    .addEventListener(
+      'click',
+      copyGeneratedCodes
+    );
+
+}
+
+
+/* =========================================================
+   ACCOUNT MENU
+========================================================= */
+
+function initTeacherAccountMenu() {
+
+  const button =
+    document.getElementById(
+      'teacherUserMenuButton'
+    );
+
+
+  const menu =
+    document.getElementById(
+      'teacherUserMenu'
+    );
+
+
+  if (
+    !button ||
+    !menu
+  ) {
+    return;
+  }
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+
+      menu.classList.toggle(
+        'show'
+      );
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove(
+        'show'
+      );
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   COPY CODE
+========================================================= */
+
+function copyGeneratedCodes() {
+
+  const code =
+    document
+      .getElementById(
+        'newCodeText'
+      )
+      .textContent;
+
+
+  if (
+    !code ||
+    code === '—'
+  ) {
+    return;
+  }
+
+
+  if (
+    navigator.clipboard
+  ) {
+
+    navigator.clipboard
+      .writeText(
+        code
+      )
+      .then(
+        function () {
+
+          showToast(
+            'Code(s) copied to clipboard!',
+            'success'
+          );
+
+        }
+      )
+      .catch(
+        function () {
+
+          showToast(
+            'Could not copy automatically — copy manually.',
+            'error'
+          );
+
+        }
+      );
+
+  }
+
+}
+
+
+/* =========================================================
+   WEEKLY SCHEDULE
+========================================================= */
+
+function addScheduleSlotRow() {
+
+  const wrap =
+    document.getElementById(
+      'scheduleSlotsWrap'
+    );
+
+
+  const id =
+    'slot_' +
+    SLOT_COUNTER++;
+
+
+  const row =
+    document.createElement(
+      'div'
+    );
+
+
+  row.className =
+    'schedule-slot-row';
+
+
+  row.setAttribute(
+    'data-slot-row',
+    id
+  );
+
+
+  row.innerHTML =
+
+    '<select data-slot-day>' +
+
+      WEEKDAYS
+        .map(
+          function (day) {
+
+            return (
+
+              '<option value="' +
+                escapeHtml(
+                  day
+                ) +
+              '">' +
+
+                escapeHtml(
+                  day
+                ) +
+
+              '</option>'
+
+            );
+
+          }
+        )
+        .join('') +
+
+    '</select>' +
+
+
+    '<input ' +
+      'type="time" ' +
+      'data-slot-start ' +
+      'value="09:00"' +
+    '>' +
+
+
+    '<input ' +
+      'type="time" ' +
+      'data-slot-end ' +
+      'value="09:45"' +
+    '>' +
+
+
+    '<input ' +
+      'type="text" ' +
+      'data-slot-room ' +
+      'placeholder="Room (optional)"' +
+    '>' +
+
+
+    '<button ' +
+      'type="button" ' +
+      'class="schedule-slot-remove" ' +
+      'title="Remove"' +
+    '>' +
+
+      '✕' +
+
+    '</button>';
+
+
+  row
+    .querySelector(
+      '.schedule-slot-remove'
+    )
+    .addEventListener(
+      'click',
+      function () {
+
+        const rows =
+          document.querySelectorAll(
+            '[data-slot-row]'
+          );
+
+
+        if (
+          rows.length <= 1
+        ) {
+
+          row
+            .querySelectorAll(
+              'input'
+            )
+            .forEach(
+              function (input) {
+
+                input.value =
+                  '';
+
+              }
+            );
+
+
+          return;
+
+        }
+
+
+        row.remove();
+
+      }
+    );
+
+
+  wrap.appendChild(
+    row
+  );
+
+}
+
+
+/* =========================================================
+   COLLECT SCHEDULE
+========================================================= */
+
+function collectScheduleSlots() {
+
+  const slots =
+    [];
+
+
+  document
+    .querySelectorAll(
+      '[data-slot-row]'
+    )
+    .forEach(
+      function (row) {
+
+        const start =
+          row
+            .querySelector(
+              '[data-slot-start]'
+            )
+            .value;
+
+
+        const end =
+          row
+            .querySelector(
+              '[data-slot-end]'
+            )
+            .value;
+
+
+        if (
+          !start ||
+          !end
+        ) {
+          return;
+        }
+
+
+        slots.push({
+
+          day:
+            row
+              .querySelector(
+                '[data-slot-day]'
+              )
+              .value,
+
+          start:
+            start,
+
+          end:
+            end,
+
+          room:
+            row
+              .querySelector(
+                '[data-slot-room]'
+              )
+              .value
+              .trim()
+
+        });
+
+      }
+    );
+
+
+  return slots;
+
+}
+
+
+/* =========================================================
+   CREATE SUBJECT — BACKEND
+========================================================= */
+
+async function handleCreateSubject(
+  event
+) {
+
+  event.preventDefault();
+
+
+  const form =
+    event.target;
+
+
+  const message =
+    document.getElementById(
+      'createSubjectMsg'
+    );
+
+
+  const button =
+    document.getElementById(
+      'createSubjectBtn'
+    );
+
+
+  clearAllFieldErrors(
+    form
+  );
+
+
+  hideFormMsg(
+    message
+  );
+
+
+  const name =
+    document
+      .getElementById(
+        'subjName'
+      )
+      .value
+      .trim();
+
+
+  const level =
+    document
+      .getElementById(
+        'subjLevel'
+      )
+      .value;
+
+
+  const track =
+    document
+      .getElementById(
+        'subjTrack'
+      )
+      .value;
+
+
+  const description =
+    document
+      .getElementById(
+        'subjDesc'
+      )
+      .value
+      .trim();
+
+
+  const sectionCount =
+    Math.max(
+      1,
+      Math.min(
+        10,
+        parseInt(
+          document
+            .getElementById(
+              'subjSections'
+            )
+            .value,
+          10
+        ) || 1
+      )
+    );
+
+
+  const rawSectionNames =
+    document
+      .getElementById(
+        'subjSectionNames'
+      )
+      .value
+      .trim();
+
+
+  const schedule =
+    collectScheduleSlots();
+
+
+  let valid =
+    true;
+
+
+  if (
+    name.length < 3
+  ) {
+
+    setFieldError(
+      form.querySelector(
+        '[data-field="name"]'
+      ),
+      'Please enter a subject name (min. 3 characters).'
+    );
+
+
+    valid =
+      false;
+
+  }
+
+
+  if (
+    description.length < 10
+  ) {
+
+    setFieldError(
+      form.querySelector(
+        '[data-field="description"]'
+      ),
+      'Please add a short description (min. 10 characters).'
+    );
+
+
+    valid =
+      false;
+
+  }
+
+
+  if (!valid) {
+    return;
+  }
+
+
+  /*
+    Create section names.
+  */
+
+  let sectionLabels =
+    rawSectionNames
+
+      ? rawSectionNames
+          .split(',')
+          .map(
+            function (section) {
+
+              return section.trim();
+
+            }
+          )
+          .filter(
+            Boolean
+          )
+
+      : [];
+
+
+  while (
+    sectionLabels.length <
+    sectionCount
+  ) {
+
+    sectionLabels.push(
+      String.fromCharCode(
+        65 +
+        sectionLabels.length
+      )
+    );
+
+  }
+
+
+  sectionLabels =
+    sectionLabels.slice(
+      0,
+      sectionCount
+    );
+
+
+  button.disabled =
+    true;
+
+
+  button.textContent =
+    'Creating…';
+
+
+  try {
+
+    const createdSubjects =
+      [];
+
+
+    /*
+      Each section gets its own backend subject
+      and its own backend-generated access code.
+    */
+
+    for (
+      let index = 0;
+      index < sectionLabels.length;
+      index++
+    ) {
+
+      const sectionLabel =
+        sectionLabels[
+          index
+        ];
+
+
+      const subject =
+        await createSubjectBackend({
+
+          name:
+            name,
+
+          level:
+            level,
+
+          track:
+            track,
+
+          description:
+            description,
+
+          section:
+            sectionCount > 1
+
+              ? sectionLabel
+
+              : (
+                  rawSectionNames
+                    ? sectionLabel
+                    : null
+                ),
+
+          sections:
+            sectionCount > 1
+              ? sectionLabels
+              : [],
+
+          schedule:
+            schedule,
+
+          syllabus:
+            [],
+
+          textbook:
+            [],
+
+          slides:
+            [],
+
+          materials:
+            [],
+
+          quizzes:
+            [],
+
+          homework:
+            []
+
+        });
+
+
+      createdSubjects.push(
+        subject
+      );
+
+    }
+
+
+    /*
+      Get clean data again from:
+      GET /api/subjects/mine
+    */
+
+    await refreshSubjectsFromBackend();
+
+
+    const newCodes =
+      createdSubjects
+        .map(
+          function (subject) {
+
+            return subject.code;
+
+          }
+        )
+        .filter(
+          Boolean
+        );
+
+
+    showFormMsg(
+      message,
+
+      createdSubjects.length > 1
+
+        ? (
+            createdSubjects.length +
+            ' section subjects created successfully!'
+          )
+
+        : (
+            'Subject created successfully!'
+          ),
+
+      'success'
+    );
+
+
+    document
+      .getElementById(
+        'newCodeBox'
+      )
+      .style.display =
+        'flex';
+
+
+    document
+      .getElementById(
+        'newCodeText'
+      )
+      .textContent =
+        newCodes.join(
+          ', '
+        );
+
+
+    /*
+      Reset form.
+    */
+
+    form.reset();
+
+
+    document
+      .getElementById(
+        'subjLevel'
+      )
+      .value =
+        level;
+
+
+    document
+      .getElementById(
+        'subjSections'
+      )
+      .value =
+        1;
+
+
+    document
+      .getElementById(
+        'sectionNamesField'
+      )
+      .style.display =
+        'none';
+
+
+    document
+      .getElementById(
+        'scheduleSlotsWrap'
+      )
+      .innerHTML =
+        '';
+
+
+    addScheduleSlotRow();
+
+
+    /*
+      Draw backend subjects.
+    */
+
+    renderSubjectsTable();
+
+
+    showToast(
+
+      createdSubjects.length > 1
+
+        ? (
+            createdSubjects.length +
+            ' section subjects created.'
+          )
+
+        : (
+            'Subject "' +
+            name +
+            '" created.'
+          ),
+
+      'success'
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      'Create subject error:',
+      error
+    );
+
+
+    showFormMsg(
+      message,
+      error.message ||
+      'Could not create the subject.',
+      'error'
+    );
+
+
+    showToast(
+      error.message ||
+      'Could not create the subject.',
+      'error'
+    );
+
+
+  } finally {
+
+    button.disabled =
+      false;
+
+
+    button.textContent =
+      'Generate Subject & Access Code';
+
+  }
+
+}
+
+
+/* =========================================================
+   RENDER BACKEND SUBJECTS
+========================================================= */
+
+function renderSubjectsTable() {
+
+  const allSubjects =
+    getSubjects();
+
+
+  const mySubjects =
+    allSubjects.filter(
+      function (subject) {
+
+        return (
+
+          String(
+            subject.teacherId
+          ) ===
+
+          String(
+            CURRENT_TEACHER.id
+          )
+
+        );
+
+      }
+    );
+
+
+  const tbody =
+    document.querySelector(
+      '#subjectsTable tbody'
+    );
+
+
+  if (
+    mySubjects.length === 0
+  ) {
+
+    tbody.innerHTML =
+
+      '<tr>' +
+
+        '<td ' +
+          'colspan="5" ' +
+          'class="text-muted"' +
+        '>' +
+
+          'You haven\'t created any subjects yet. Use the form to create one.' +
+
+        '</td>' +
+
+      '</tr>';
+
+
+    return;
+
+  }
+
+
+  tbody.innerHTML =
+
+    mySubjects
+      .map(
+        function (subject) {
+
+          /*
+            IMPORTANT:
+            Backend /subjects/mine should provide
+            studentCount.
+
+            students.length is only a fallback.
+          */
+
+          let enrolledCount =
+            0;
+
+
+          if (
+            subject.studentCount !== undefined &&
+            subject.studentCount !== null
+          ) {
+
+            enrolledCount =
+              Number(
+                subject.studentCount
+              ) || 0;
+
+
+          } else if (
+            subject.student_count !== undefined &&
+            subject.student_count !== null
+          ) {
+
+            enrolledCount =
+              Number(
+                subject.student_count
+              ) || 0;
+
+
+          } else if (
+            Array.isArray(
+              subject.students
+            )
+          ) {
+
+            enrolledCount =
+              subject.students.length;
+
+          }
+
+
+          const manageUrl =
+
+            'teacher-course.html?code=' +
+
+            encodeURIComponent(
+              subject.code
+            );
+
+
+          return (
+
+            '<tr>' +
+
+
+              '<td>' +
+
+                '<strong>' +
+
+                  escapeHtml(
+                    subject.name ||
+                    'Untitled Subject'
+                  ) +
+
+                '</strong>' +
+
+                (
+                  subject.section
+
+                    ? (
+                        ' <span class="badge badge-navy">' +
+
+                          'Sec. ' +
+
+                          escapeHtml(
+                            subject.section
+                          ) +
+
+                        '</span>'
+                      )
+
+                    : ''
+                ) +
+
+              '</td>' +
+
+
+              '<td>' +
+
+                '<span class="badge badge-navy">' +
+
+                  escapeHtml(
+                    subject.code ||
+                    ''
+                  ) +
+
+                '</span>' +
+
+              '</td>' +
+
+
+              '<td>' +
+
+                escapeHtml(
+                  subject.level ||
+                  '—'
+                ) +
+
+              '</td>' +
+
+
+              '<td>' +
+
+                '<strong>' +
+                  enrolledCount +
+                '</strong>' +
+
+              '</td>' +
+
+
+              '<td>' +
+
+                '<div class="flex gap-8">' +
+
+
+                  '<a ' +
+                    'class="btn btn-primary btn-sm" ' +
+                    'href="' +
+                    manageUrl +
+                    '" ' +
+                    'data-manage-code="' +
+                    escapeHtml(
+                      subject.code
+                    ) +
+                    '"' +
+                  '>' +
+
+                    'Manage →' +
+
+                  '</a>' +
+
+
+                  '<button ' +
+                    'type="button" ' +
+                    'class="btn btn-danger btn-sm" ' +
+                    'data-revoke="' +
+                    escapeHtml(
+                      subject.code
+                    ) +
+                    '"' +
+                  '>' +
+
+                    'Revoke' +
+
+                  '</button>' +
+
+
+                '</div>' +
+
+              '</td>' +
+
+
+            '</tr>'
+
+          );
+
+        }
+      )
+      .join('');
+
+
+  /* =======================================================
+     MANAGE LINKS
+  ======================================================= */
+
+  tbody
+    .querySelectorAll(
+      '[data-manage-code]'
+    )
+    .forEach(
+      function (link) {
+
+        link.addEventListener(
+          'click',
+          function () {
+
+            const code =
+              link.getAttribute(
+                'data-manage-code'
+              );
+
+
+            /*
+              Robust fallback for teacher-course.html.
+            */
+
+            localStorage.setItem(
+              'sp_selected_subject_code',
+              code
+            );
+
+
+            localStorage.setItem(
+              'sp_open_subject_code',
+              code
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+  /* =======================================================
+     DELETE BUTTONS
+  ======================================================= */
+
+  tbody
+    .querySelectorAll(
+      '[data-revoke]'
+    )
+    .forEach(
+      function (button) {
+
+        button.addEventListener(
+          'click',
+          function () {
+
+            handleRevokeSubject(
+              button.getAttribute(
+                'data-revoke'
+              )
+            );
+
+          }
+        );
+
+      }
+    );
+
+}
+
+
+/* =========================================================
+   DELETE SUBJECT — BACKEND
+========================================================= */
+
+async function handleRevokeSubject(
+  code
+) {
+
+  const subject =
+    getSubjects().find(
+      function (item) {
+
+        return (
+          String(
+            item.code
+          ) ===
+          String(
+            code
+          )
+        );
+
+      }
+    );
+
+
+  if (!subject) {
+
+    showToast(
+      'Subject not found.',
+      'error'
+    );
+
+
+    return;
+
+  }
+
+
+  const enrolledCount =
+
+    subject.studentCount !== undefined
+
+      ? Number(
+          subject.studentCount
+        ) || 0
+
+      : (
+          subject.student_count !== undefined
+
+            ? Number(
+                subject.student_count
+              ) || 0
+
+            : (
+                Array.isArray(
+                  subject.students
+                )
+
+                  ? subject.students.length
+
+                  : 0
+              )
+        );
+
+
+  const confirmed =
+    window.confirm(
+
+      'Revoke "' +
+      subject.name +
+      '" (' +
+      subject.code +
+      ')?\n\n' +
+
+      'This will delete the subject and remove ' +
+      enrolledCount +
+      ' enrollment(s).\n\n' +
+
+      'This cannot be undone.'
+
+    );
+
+
+  if (!confirmed) {
+    return;
+  }
+
+
+  try {
+
+    /*
+      DELETE /api/subjects/CODE
+    */
+
+    await deleteSubjectBackend(
+      code
+    );
+
+
+    /*
+      Refresh teacher backend subjects.
+    */
+
+    await refreshSubjectsFromBackend();
+
+
+    renderSubjectsTable();
+
+
+    showToast(
+      'Subject "' +
+      subject.name +
+      '" deleted.',
+      'success'
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      'Delete subject error:',
+      error
+    );
+
+
+    showToast(
+      error.message ||
+      'Could not delete the subject.',
+      'error'
+    );
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>

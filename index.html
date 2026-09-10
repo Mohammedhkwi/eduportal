@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPortal — Sign In</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="index">
+
+<div class="auth-shell">
+  <div class="flex gap-8" style="position:absolute; top:20px; right:20px; z-index:2;">
+    <button class="icon-btn" data-theme-toggle><span data-theme-icon>🌙</span></button>
+    <button class="icon-btn" data-lang-toggle title="Switch language"><span data-lang-icon>AR</span></button>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo"><div class="ring-logo"></div></div>
+    <h1 class="auth-title">EduPortal</h1>
+    <p class="auth-subtitle" data-i18n="signIn">School Portal &amp; E-Learning System — Sign In</p>
+
+    <!-- Role radio row (styled like الطلاب / الكادر) -->
+    <div class="role-radio-row">
+      <label class="role-radio-opt">
+        <input type="radio" name="portalRole" value="student" id="roleStudentRadio" checked>
+        <span data-i18n="student">🎓 Student</span>
+      </label>
+      <label class="role-radio-opt">
+        <input type="radio" name="portalRole" value="teacher" id="roleTeacherRadio">
+        <span data-i18n="teacher">🧑‍🏫 Teacher / Staff</span>
+      </label>
+    </div>
+
+    <!-- ============ STUDENT PANEL ============ -->
+    <div class="auth-panel active" id="panelStudent">
+      <div class="tab-toggle">
+        <button type="button" class="active" data-student-tab="login" data-i18n="login">Login</button>
+        <button type="button" data-student-tab="signup" data-i18n="signUp">Sign Up</button>
+      </div>
+
+      <!-- Student Login -->
+      <form id="studentLoginForm" novalidate>
+        <div class="form-msg" id="studentLoginMsg"></div>
+        <div class="field" data-field="email">
+          <label for="sl-email" data-i18n="email">Email Address</label>
+          <input type="email" id="sl-email" placeholder="you@school.com" autocomplete="username">
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field" data-field="password">
+          <label for="sl-password" data-i18n="password">Password</label>
+          <input type="password" id="sl-password" placeholder="••••••••" autocomplete="current-password">
+          <div class="field-error">Password is required.</div>
+        </div>
+        <a href="#" class="forgot-link" data-demo-tile="Forgot password" data-i18n="forgotPassword">Forgot your password? Click here</a>
+        <button type="submit" class="btn btn-primary btn-block mt-8">Log In as Student</button>
+        <div class="auth-divider" data-i18n="or">or</div>
+        <button type="button" class="btn-google" data-google-signin>
+          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-1.8 13.9-5l-6.4-5.4C29.4 35.4 26.8 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.6l6.4 5.4C40.5 36.7 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+          <span data-i18n="continueGoogle">Continue with Google</span>
+        </button>
+      </form>
+
+      <!-- Student Signup -->
+      <form id="studentSignupForm" style="display:none;" novalidate>
+        <div class="form-msg" id="studentSignupMsg"></div>
+        <div class="field" data-field="name">
+          <label for="ss-name" data-i18n="fullName">Full Name</label>
+          <input type="text" id="ss-name" placeholder="e.g. Sara Ahmad">
+          <div class="field-error">Please enter your full name.</div>
+        </div>
+        <div class="field" data-field="email">
+          <label for="ss-email" data-i18n="email">Email Address</label>
+          <input type="email" id="ss-email" placeholder="you@school.com">
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field" data-field="level">
+          <label for="ss-level">Grade / Class Level</label>
+          <select id="ss-level">
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10" selected>Grade 10</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+            <option value="Freshman">Freshman (University)</option>
+            <option value="Sophomore">Sophomore (University)</option>
+          </select>
+          <div class="field-error">Please select a grade/class level.</div>
+        </div>
+        <div class="field" data-field="password">
+          <label for="ss-password" data-i18n="password">Password</label>
+          <input type="password" id="ss-password" placeholder="At least 6 characters">
+          <div class="field-error">Password must be at least 6 characters.</div>
+        </div>
+        <div class="field" data-field="confirm">
+          <label for="ss-confirm" data-i18n="confirmPassword">Confirm Password</label>
+          <input type="password" id="ss-confirm" placeholder="Re-enter password">
+          <div class="field-error">Passwords do not match.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Student Account</button>
+      </form>
+    </div>
+
+    <!-- ============ TEACHER PANEL ============ -->
+    <div class="auth-panel" id="panelTeacher">
+      <div class="tab-toggle">
+        <button type="button" class="active" data-teacher-tab="login" data-i18n="login">Login</button>
+        <button type="button" data-teacher-tab="signup" data-i18n="signUp">Sign Up</button>
+      </div>
+
+      <!-- Teacher Login -->
+      <form id="teacherLoginForm" novalidate>
+        <div class="form-msg" id="teacherLoginMsg"></div>
+        <div class="field" data-field="email">
+          <label for="tl-email" data-i18n="email">Email Address</label>
+          <input type="email" id="tl-email" placeholder="you@school.com" autocomplete="username">
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field" data-field="password">
+          <label for="tl-password" data-i18n="password">Password</label>
+          <input type="password" id="tl-password" placeholder="••••••••" autocomplete="current-password">
+          <div class="field-error">Password is required.</div>
+        </div>
+        <a href="#" class="forgot-link" data-demo-tile="Forgot password" data-i18n="forgotPassword">Forgot your password? Click here</a>
+        <button type="submit" class="btn btn-primary btn-block mt-8">Log In as Teacher</button>
+        <div class="auth-divider" data-i18n="or">or</div>
+        <button type="button" class="btn-google" data-google-signin>
+          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-1.8 13.9-5l-6.4-5.4C29.4 35.4 26.8 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.6l6.4 5.4C40.5 36.7 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+          <span data-i18n="continueGoogle">Continue with Google</span>
+        </button>
+      </form>
+
+      <!-- Teacher Signup -->
+      <form id="teacherSignupForm" style="display:none;" novalidate>
+        <div class="form-msg" id="teacherSignupMsg"></div>
+        <div class="field" data-field="name">
+          <label for="ts-name" data-i18n="fullName">Full Name</label>
+          <input type="text" id="ts-name" placeholder="e.g. Mr. Khaled Younis">
+          <div class="field-error">Please enter your full name.</div>
+        </div>
+        <div class="field" data-field="email">
+          <label for="ts-email" data-i18n="email">Email Address</label>
+          <input type="email" id="ts-email" placeholder="you@school.com">
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field" data-field="department">
+          <label for="ts-department">Department / Subject Area</label>
+          <select id="ts-department">
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="Languages">Languages</option>
+            <option value="Social Studies">Social Studies</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Arts">Arts</option>
+          </select>
+          <div class="field-error">Please select a department.</div>
+        </div>
+        <div class="field" data-field="password">
+          <label for="ts-password" data-i18n="password">Password</label>
+          <input type="password" id="ts-password" placeholder="At least 6 characters">
+          <div class="field-error">Password must be at least 6 characters.</div>
+        </div>
+        <div class="field" data-field="confirm">
+          <label for="ts-confirm" data-i18n="confirmPassword">Confirm Password</label>
+          <input type="password" id="ts-confirm" placeholder="Re-enter password">
+          <div class="field-error">Passwords do not match.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Teacher Account</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* =========================================================
+   index.html — page-specific logic
+   ========================================================= */
+async function initIndexPage() {
+  const existing = await refreshCurrentUser();
+  if (existing) { redirectForRole(existing.role); return; }
+
+  /* ---- Role toggle (Student vs Teacher) via radio buttons ---- */
+  const roleStudentRadio = document.getElementById('roleStudentRadio');
+  const roleTeacherRadio = document.getElementById('roleTeacherRadio');
+  const panelStudent = document.getElementById('panelStudent');
+  const panelTeacher = document.getElementById('panelTeacher');
+
+  function syncRolePanels() {
+    if (roleStudentRadio.checked) {
+      panelStudent.classList.add('active');
+      panelTeacher.classList.remove('active');
+    } else {
+      panelTeacher.classList.add('active');
+      panelStudent.classList.remove('active');
+    }
+  }
+  roleStudentRadio.addEventListener('change', syncRolePanels);
+  roleTeacherRadio.addEventListener('change', syncRolePanels);
+
+  /* ---- Login/Signup sub-tabs ---- */
+  setupSubTabs('[data-student-tab]', 'studentLoginForm', 'studentSignupForm');
+  setupSubTabs('[data-teacher-tab]', 'teacherLoginForm', 'teacherSignupForm');
+
+  function setupSubTabs(selector, loginFormId, signupFormId) {
+    const buttons = document.querySelectorAll(selector);
+    const loginForm = document.getElementById(loginFormId);
+    const signupForm = document.getElementById(signupFormId);
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        const mode = btn.dataset.studentTab || btn.dataset.teacherTab;
+        if (mode === 'login') { loginForm.style.display = 'block'; signupForm.style.display = 'none'; }
+        else { loginForm.style.display = 'none'; signupForm.style.display = 'block'; }
+      });
+    });
+  }
+
+  /* ---- Student Login ---- */
+  document.getElementById('studentLoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('studentLoginMsg'));
+
+    const email = document.getElementById('sl-email').value.trim();
+    const password = document.getElementById('sl-password').value;
+    let valid = true;
+
+    if (!isValidEmail(email)) { setFieldError(form.querySelector('[data-field="email"]'), 'Please enter a valid email address.'); valid = false; }
+    if (!password) { setFieldError(form.querySelector('[data-field="password"]'), 'Password is required.'); valid = false; }
+    if (!valid) return;
+
+    try {
+      await loginUser('student', email, password);
+      showFormMsg(document.getElementById('studentLoginMsg'), 'Login successful! Redirecting…', 'success');
+      setTimeout(function () { redirectForRole('student'); }, 500);
+    } catch (err) {
+      showFormMsg(document.getElementById('studentLoginMsg'), err.message || 'Incorrect email or password. Please try again.', 'error');
+    }
+  });
+
+  /* ---- Teacher Login ---- */
+  document.getElementById('teacherLoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('teacherLoginMsg'));
+
+    const email = document.getElementById('tl-email').value.trim();
+    const password = document.getElementById('tl-password').value;
+    let valid = true;
+
+    if (!isValidEmail(email)) { setFieldError(form.querySelector('[data-field="email"]'), 'Please enter a valid email address.'); valid = false; }
+    if (!password) { setFieldError(form.querySelector('[data-field="password"]'), 'Password is required.'); valid = false; }
+    if (!valid) return;
+
+    try {
+      await loginUser('teacher', email, password);
+      showFormMsg(document.getElementById('teacherLoginMsg'), 'Login successful! Redirecting…', 'success');
+      setTimeout(function () { redirectForRole('teacher'); }, 500);
+    } catch (err) {
+      showFormMsg(document.getElementById('teacherLoginMsg'), err.message || 'Incorrect email or password. Please try again.', 'error');
+    }
+  });
+
+  /* ---- Student Signup ---- */
+  document.getElementById('studentSignupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('studentSignupMsg'));
+
+    const name = document.getElementById('ss-name').value.trim();
+    const email = document.getElementById('ss-email').value.trim();
+    const level = document.getElementById('ss-level').value;
+    const password = document.getElementById('ss-password').value;
+    const confirm = document.getElementById('ss-confirm').value;
+    let valid = true;
+
+    if (name.length < 2) { setFieldError(form.querySelector('[data-field="name"]'), 'Please enter your full name.'); valid = false; }
+    if (!isValidEmail(email)) { setFieldError(form.querySelector('[data-field="email"]'), 'Please enter a valid email address.'); valid = false; }
+    if (!level) { setFieldError(form.querySelector('[data-field="level"]'), 'Please select a grade/class level.'); valid = false; }
+    if (password.length < 6) { setFieldError(form.querySelector('[data-field="password"]'), 'Password must be at least 6 characters.'); valid = false; }
+    if (confirm !== password || !confirm) { setFieldError(form.querySelector('[data-field="confirm"]'), 'Passwords do not match.'); valid = false; }
+    if (!valid) return;
+
+    try {
+      await signupStudent({ name: name, email: email, level: level, password: password });
+      showFormMsg(document.getElementById('studentSignupMsg'), 'Account created! Redirecting to your dashboard…', 'success');
+      setTimeout(function () { redirectForRole('student'); }, 600);
+    } catch (err) {
+      showFormMsg(document.getElementById('studentSignupMsg'), err.message || 'Could not create the account.', 'error');
+    }
+  });
+
+  /* ---- Teacher Signup ---- */
+  document.getElementById('teacherSignupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('teacherSignupMsg'));
+
+    const name = document.getElementById('ts-name').value.trim();
+    const email = document.getElementById('ts-email').value.trim();
+    const department = document.getElementById('ts-department').value;
+    const password = document.getElementById('ts-password').value;
+    const confirm = document.getElementById('ts-confirm').value;
+    let valid = true;
+
+    if (name.length < 2) { setFieldError(form.querySelector('[data-field="name"]'), 'Please enter your full name.'); valid = false; }
+    if (!isValidEmail(email)) { setFieldError(form.querySelector('[data-field="email"]'), 'Please enter a valid email address.'); valid = false; }
+    if (!department) { setFieldError(form.querySelector('[data-field="department"]'), 'Please select a department.'); valid = false; }
+    if (password.length < 6) { setFieldError(form.querySelector('[data-field="password"]'), 'Password must be at least 6 characters.'); valid = false; }
+    if (confirm !== password || !confirm) { setFieldError(form.querySelector('[data-field="confirm"]'), 'Passwords do not match.'); valid = false; }
+    if (!valid) return;
+
+    try {
+      await signupTeacher({ name: name, email: email, department: department, password: password });
+      showFormMsg(document.getElementById('teacherSignupMsg'), 'Account created! Redirecting to your dashboard…', 'success');
+      setTimeout(function () { redirectForRole('teacher'); }, 600);
+    } catch (err) {
+      showFormMsg(document.getElementById('teacherSignupMsg'), err.message || 'Could not create the account.', 'error');
+    }
+  });
+}
+</script>
+</body>
+</html>

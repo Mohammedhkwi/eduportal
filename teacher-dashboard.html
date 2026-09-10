@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teacher Dashboard — EduPortal</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+.account-menu-wrap {
+  position: relative;
+}
+
+.user-chip {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.user-chip:hover {
+  opacity: 0.9;
+}
+
+.user-chip-caret {
+  font-size: 10px;
+  margin-left: 5px;
+  opacity: 0.65;
+}
+
+.account-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 220px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 9999;
+}
+
+.account-dropdown.show {
+  display: block;
+}
+
+.account-dropdown-head {
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.account-dropdown-name {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.account-dropdown-role {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.account-dropdown-item {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  text-decoration: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.account-dropdown-item:hover {
+  background: var(--surface-2);
+}
+
+.account-dropdown-item.logout-item {
+  color: var(--danger);
+}
+</style>
+</head>
+
+<body data-page="teacher-dashboard">
+
+<nav class="navbar">
+
+  <div class="nav-inner">
+
+    <a
+      href="teacher-dashboard.html"
+      class="brand">
+
+      <div class="ring-logo"></div>
+
+      <span class="brand-text-main">
+        EduPortal
+      </span>
+
+      <span class="brand-role">
+        Teacher
+      </span>
+
+    </a>
+
+
+    <button
+      class="hamburger"
+      data-hamburger>
+      ☰
+    </button>
+
+
+    <div
+      class="nav-links"
+      data-nav-links>
+
+      <a
+        href="teacher-dashboard.html"
+        class="active"
+        data-i18n="dashboard">
+        Dashboard
+      </a>
+
+      <a
+        href="teacher-manage.html"
+        data-i18n="manageSubjects">
+        Manage Subjects
+      </a>
+
+      <a
+        href="teacher-timetable.html"
+        data-i18n="timetable">
+        Timetable
+      </a>
+
+    </div>
+
+
+    <div class="nav-right">
+
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode"
+        aria-label="Toggle theme">
+
+        <span data-theme-icon>
+          🌙
+        </span>
+
+      </button>
+
+
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language">
+
+        <span data-lang-icon>
+          AR
+        </span>
+
+      </button>
+
+
+      <div class="account-menu-wrap">
+
+        <button
+          class="user-chip"
+          id="teacherUserMenuButton"
+          type="button">
+
+          <div
+            class="user-avatar"
+            id="userAvatar">
+            --
+          </div>
+
+          <span
+            class="user-chip-name"
+            id="userChipName">
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">
+            ▼
+          </span>
+
+        </button>
+
+
+        <div
+          class="account-dropdown"
+          id="teacherUserMenu">
+
+          <div class="account-dropdown-head">
+
+            <div
+              class="account-dropdown-name"
+              id="dropdownTeacherName">
+              Teacher
+            </div>
+
+            <div class="account-dropdown-role">
+              Teacher Account
+            </div>
+
+          </div>
+
+
+          <a
+            class="account-dropdown-item"
+            href="teacher-settings.html">
+            ⚙️ Settings
+          </a>
+
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout>
+            🚪 Logout
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+
+<div class="container page-shell">
+
+  <div class="page-head">
+
+    <h1 id="welcomeHeader">
+      Welcome back!
+    </h1>
+
+    <p id="welcomeSub">
+      Here's an overview of your classes today.
+    </p>
+
+  </div>
+
+
+  <div class="tile-row">
+
+    <a
+      href="teacher-manage.html"
+      class="tile">
+
+      <div class="tile-icon">
+        ➕
+      </div>
+
+      <span data-i18n="manageSubjects">
+        Manage Subjects
+      </span>
+
+    </a>
+
+
+    <a
+      href="teacher-timetable.html"
+      class="tile">
+
+      <div class="tile-icon">
+        🗓️
+      </div>
+
+      <span data-i18n="timetable">
+        Timetable
+      </span>
+
+    </a>
+
+  </div>
+
+
+  <div
+    class="metrics-strip"
+    id="metricsStrip"
+    style="grid-template-columns:repeat(2,1fr);">
+  </div>
+
+
+  <div class="quick-actions">
+
+    <button
+      class="qa-card"
+      id="postAnnouncementBtn">
+
+      <div class="qa-icon">
+        📣
+      </div>
+
+      <h4>
+        Post New Announcement
+      </h4>
+
+      <p>
+        Share updates with your students instantly.
+      </p>
+
+    </button>
+
+
+    <button
+      class="qa-card"
+      id="gradeSubmissionsBtn">
+
+      <div class="qa-icon">
+        ✅
+      </div>
+
+      <h4>
+        Grade Submissions
+      </h4>
+
+      <p id="pendingGradeText">
+        You have submissions waiting.
+      </p>
+
+    </button>
+
+
+    <a
+      class="qa-card"
+      href="teacher-manage.html">
+
+      <div class="qa-icon">
+        ➕
+      </div>
+
+      <h4>
+        Create New Subject
+      </h4>
+
+      <p>
+        Generate a subject and enrollment code.
+      </p>
+
+    </a>
+
+  </div>
+
+
+  <div
+    class="dash-grid"
+    style="grid-template-columns:1.6fr 1fr;">
+
+
+    <div>
+
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            🗓️ Today's Timetable
+          </h3>
+
+        </div>
+
+        <div id="timetableFeed"></div>
+
+      </div>
+
+
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            👥 Student Roster Overview
+          </h3>
+
+        </div>
+
+
+        <div class="table-wrap">
+
+          <table
+            class="data-table"
+            id="rosterTable">
+
+            <thead>
+
+              <tr>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Level</th>
+                <th>Enrolled</th>
+              </tr>
+
+            </thead>
+
+            <tbody></tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div>
+
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            📣 Your Recent Announcements
+          </h3>
+
+        </div>
+
+        <div id="announcementsFeed"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<div
+  class="modal-overlay"
+  id="announceModalOverlay">
+
+  <div class="modal-box">
+
+    <button
+      class="modal-close"
+      id="closeAnnounceModalBtn">
+      ✕
+    </button>
+
+    <h2>
+      Post New Announcement
+    </h2>
+
+    <p class="modal-sub">
+      This will appear for students enrolled in the selected subject.
+    </p>
+
+
+    <form
+      id="announceForm"
+      novalidate>
+
+      <div
+        class="form-msg"
+        id="announceFormMsg">
+      </div>
+
+
+      <div class="field">
+
+        <label for="announceSubject">
+          Subject
+        </label>
+
+        <select id="announceSubject"></select>
+
+      </div>
+
+
+      <div
+        class="field"
+        data-field="text">
+
+        <label for="announceText">
+          Message
+        </label>
+
+        <textarea
+          id="announceText"
+          placeholder="Write your announcement…">
+        </textarea>
+
+        <div class="field-error">
+          Please write a message of at least 5 characters.
+        </div>
+
+      </div>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-block">
+        Post Announcement
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+let CURRENT_TEACHER = null;
+
+
+function initTeacherDashboard() {
+
+  const user =
+    requireAuth('teacher');
+
+  if (!user) return;
+
+
+  CURRENT_TEACHER =
+    user;
+
+
+  document.getElementById(
+    'welcomeHeader'
+  ).textContent =
+    'Welcome, ' +
+    user.name.split(' ')[0] +
+    '!';
+
+
+  document.getElementById(
+    'welcomeSub'
+  ).textContent =
+    (user.department || 'Teacher') +
+    (
+      user.department
+        ? ' Department'
+        : ''
+    ) +
+    ' — here\'s your teaching snapshot for today.';
+
+
+  document.getElementById(
+    'userAvatar'
+  ).textContent =
+    initials(user.name);
+
+
+  document.getElementById(
+    'userChipName'
+  ).textContent =
+    user.name;
+
+
+  document.getElementById(
+    'dropdownTeacherName'
+  ).textContent =
+    user.name;
+
+
+  initTeacherAccountMenu();
+
+  renderMetrics();
+
+  renderTimetable();
+
+  renderRoster();
+
+  renderAnnouncements();
+
+
+  document.getElementById(
+    'postAnnouncementBtn'
+  ).addEventListener(
+    'click',
+    openAnnounceModal
+  );
+
+
+  document.getElementById(
+    'closeAnnounceModalBtn'
+  ).addEventListener(
+    'click',
+    closeAnnounceModal
+  );
+
+
+  document.getElementById(
+    'announceModalOverlay'
+  ).addEventListener(
+    'click',
+    function (e) {
+
+      if (
+        e.target ===
+        document.getElementById(
+          'announceModalOverlay'
+        )
+      ) {
+        closeAnnounceModal();
+      }
+
+    }
+  );
+
+
+  document.getElementById(
+    'gradeSubmissionsBtn'
+  ).addEventListener(
+    'click',
+    function () {
+
+      showToast(
+        'Open a subject to manage grades.',
+        'success'
+      );
+
+    }
+  );
+
+
+  document.getElementById(
+    'announceForm'
+  ).addEventListener(
+    'submit',
+    function (e) {
+
+      e.preventDefault();
+
+      const form =
+        e.target;
+
+
+      clearAllFieldErrors(
+        form
+      );
+
+
+      hideFormMsg(
+        document.getElementById(
+          'announceFormMsg'
+        )
+      );
+
+
+      const text =
+        document.getElementById(
+          'announceText'
+        ).value.trim();
+
+
+      const subjectCode =
+        document.getElementById(
+          'announceSubject'
+        ).value;
+
+
+      if (
+        text.length < 5
+      ) {
+
+        setFieldError(
+          form.querySelector(
+            '[data-field="text"]'
+          ),
+          'Please write a message of at least 5 characters.'
+        );
+
+        return;
+      }
+
+
+      const announcements =
+        getAnnouncements();
+
+
+      announcements.push({
+
+        id:
+          uid('a'),
+
+        authorId:
+          CURRENT_TEACHER.id,
+
+        authorName:
+          CURRENT_TEACHER.name,
+
+        role:
+          'teacher',
+
+        subjectCode:
+          subjectCode === 'all'
+            ? null
+            : subjectCode,
+
+        text:
+          text,
+
+        date:
+          Date.now()
+
+      });
+
+
+      saveAnnouncements(
+        announcements
+      );
+
+
+      renderAnnouncements();
+
+      closeAnnounceModal();
+
+
+      showToast(
+        'Announcement posted!',
+        'success'
+      );
+
+    }
+  );
+
+
+  function openAnnounceModal() {
+
+    const subjects =
+      getSubjects().filter(
+        function (subject) {
+
+          return (
+            subject.teacherId ===
+            CURRENT_TEACHER.id
+          );
+
+        }
+      );
+
+
+    const select =
+      document.getElementById(
+        'announceSubject'
+      );
+
+
+    select.innerHTML =
+      '<option value="all">All My Students</option>' +
+
+      subjects.map(
+        function (subject) {
+
+          return (
+            '<option value="' +
+            escapeHtml(subject.code) +
+            '">' +
+
+            escapeHtml(subject.name) +
+
+            (
+              subject.section
+                ? (
+                    ' — Sec. ' +
+                    escapeHtml(
+                      subject.section
+                    )
+                  )
+                : ''
+            ) +
+
+            '</option>'
+          );
+
+        }
+      ).join('');
+
+
+    document.getElementById(
+      'announceForm'
+    ).reset();
+
+
+    document.getElementById(
+      'announceModalOverlay'
+    ).classList.add(
+      'show'
+    );
+  }
+
+
+  function closeAnnounceModal() {
+
+    document.getElementById(
+      'announceModalOverlay'
+    ).classList.remove(
+      'show'
+    );
+
+  }
+}
+
+
+function initTeacherAccountMenu() {
+
+  const button =
+    document.getElementById(
+      'teacherUserMenuButton'
+    );
+
+  const menu =
+    document.getElementById(
+      'teacherUserMenu'
+    );
+
+
+  if (!button || !menu) return;
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+      menu.classList.toggle(
+        'show'
+      );
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove(
+        'show'
+      );
+
+    }
+  );
+}
+
+
+function renderMetrics() {
+
+  const subjects =
+    getSubjects().filter(
+      function (subject) {
+
+        return (
+          subject.teacherId ===
+          CURRENT_TEACHER.id
+        );
+
+      }
+    );
+
+
+  const uniqueStudents =
+    new Set();
+
+
+  let gradeSum = 0;
+  let gradeCount = 0;
+
+
+  subjects.forEach(
+    function (subject) {
+
+      (
+        subject.students || []
+      ).forEach(
+        function (studentId) {
+
+          uniqueStudents.add(
+            studentId
+          );
+
+        }
+      );
+
+
+      Object.keys(
+        subject.gradebook || {}
+      ).forEach(
+        function (studentId) {
+
+          (
+            subject.gradebook[
+              studentId
+            ] || []
+          ).forEach(
+            function (record) {
+
+              gradeSum +=
+                Number(
+                  record.score || 0
+                );
+
+              gradeCount++;
+
+            }
+          );
+
+        }
+      );
+
+    }
+  );
+
+
+  const average =
+    gradeCount
+      ? Math.round(
+          gradeSum /
+          gradeCount
+        )
+      : null;
+
+
+  const pending =
+    Number(
+      CURRENT_TEACHER.pendingGrading ||
+      0
+    );
+
+
+  document.getElementById(
+    'pendingGradeText'
+  ).textContent =
+    pending > 0
+      ? pending + ' submissions waiting.'
+      : 'All caught up — nice work!';
+
+
+  const rows = [
+
+    {
+      icon: '👥',
+      tone: 'tone-navy',
+      label: 'Enrolled Students',
+      value: uniqueStudents.size
+    },
+
+    {
+      icon: '📘',
+      tone: 'tone-sky',
+      label: 'Classes Taught',
+      value: subjects.length
+    },
+
+    {
+      icon: '📝',
+      tone:
+        pending > 0
+          ? 'tone-amber'
+          : 'tone-green',
+      label: 'Needs Grading',
+      value: pending
+    },
+
+    {
+      icon: '📈',
+      tone: 'tone-green',
+      label: 'Avg. Performance',
+      value:
+        average === null
+          ? '—'
+          : average + '%'
+    },
+
+    {
+      icon: '🗓️',
+      tone: 'tone-navy',
+      label: 'Class Sessions / Semester',
+      value:
+        classesPerSemester(
+          subjects
+        )
+    }
+
+  ];
+
+
+  document.getElementById(
+    'metricsStrip'
+  ).innerHTML =
+    rows.map(
+      function (row) {
+
+        return (
+          '<div class="metric-panel">' +
+
+            '<div class="metric-row">' +
+
+              '<div class="metric-left">' +
+
+                '<div class="metric-icon ' +
+                row.tone +
+                '">' +
+                row.icon +
+                '</div>' +
+
+                '<div>' +
+
+                  '<div class="metric-label">' +
+                  row.label +
+                  '</div>' +
+
+                  '<div class="metric-value">' +
+                  row.value +
+                  '</div>' +
+
+                '</div>' +
+
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+        );
+
+      }
+    ).join('');
+}
+
+
+function renderTimetable() {
+
+  const subjects =
+    getSubjects().filter(
+      function (subject) {
+
+        return (
+          subject.teacherId ===
+          CURRENT_TEACHER.id
+        );
+
+      }
+    );
+
+
+  const today =
+    WEEKDAYS[
+      (
+        new Date().getDay() +
+        6
+      ) % 7
+    ];
+
+
+  const rows =
+    scheduleRowsForSubjects(
+      subjects
+    ).filter(
+      function (row) {
+
+        return (
+          row.day ===
+          today
+        );
+
+      }
+    );
+
+
+  const element =
+    document.getElementById(
+      'timetableFeed'
+    );
+
+
+  if (
+    rows.length === 0
+  ) {
+
+    element.innerHTML =
+      '<div class="empty-state">' +
+      '<div class="es-icon">🗓️</div>' +
+      '<h3>Nothing scheduled today</h3>' +
+      '<p>Add class times from Manage Subjects.</p>' +
+      '</div>';
+
+    return;
+  }
+
+
+  element.innerHTML =
+    rows.map(
+      function (row) {
+
+        return (
+          '<div class="feed-item">' +
+
+            '<div class="feed-dot">🗓️</div>' +
+
+            '<div>' +
+
+              '<div class="feed-title">' +
+              escapeHtml(
+                row.subjectName
+              ) +
+              '</div>' +
+
+              '<div class="feed-meta">' +
+
+              row.start +
+              '–' +
+              row.end +
+
+              (
+                row.room
+                  ? (
+                      ' · ' +
+                      escapeHtml(
+                        row.room
+                      )
+                    )
+                  : ''
+              ) +
+
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+        );
+
+      }
+    ).join('');
+}
+
+
+function renderRoster() {
+
+  const subjects =
+    getSubjects().filter(
+      function (subject) {
+
+        return (
+          subject.teacherId ===
+          CURRENT_TEACHER.id
+        );
+
+      }
+    );
+
+
+  const tbody =
+    document.querySelector(
+      '#rosterTable tbody'
+    );
+
+
+  if (
+    subjects.length === 0
+  ) {
+
+    tbody.innerHTML =
+      '<tr>' +
+      '<td colspan="4" class="text-muted">' +
+      'No subjects created yet.' +
+      '</td>' +
+      '</tr>';
+
+    return;
+  }
+
+
+  tbody.innerHTML =
+    subjects.map(
+      function (subject) {
+
+        return (
+          '<tr>' +
+
+            '<td><strong>' +
+            escapeHtml(
+              subject.name
+            ) +
+            '</strong></td>' +
+
+            '<td>' +
+            '<span class="badge badge-navy">' +
+            escapeHtml(
+              subject.code
+            ) +
+            '</span>' +
+            '</td>' +
+
+            '<td>' +
+            escapeHtml(
+              subject.level || ''
+            ) +
+            '</td>' +
+
+            '<td>' +
+            (
+              subject.students ||
+              []
+            ).length +
+            ' students' +
+            '</td>' +
+
+          '</tr>'
+        );
+
+      }
+    ).join('');
+}
+
+
+function renderAnnouncements() {
+
+  const announcements =
+    getAnnouncements()
+      .filter(
+        function (announcement) {
+
+          return (
+            announcement.authorId ===
+            CURRENT_TEACHER.id
+          );
+
+        }
+      )
+      .sort(
+        function (a, b) {
+
+          return (
+            b.date -
+            a.date
+          );
+
+        }
+      );
+
+
+  const feed =
+    document.getElementById(
+      'announcementsFeed'
+    );
+
+
+  if (
+    announcements.length === 0
+  ) {
+
+    feed.innerHTML =
+      '<div class="empty-state">' +
+      '<div class="es-icon">📣</div>' +
+      '<h3>No announcements yet</h3>' +
+      '<p>Post your first update to your students.</p>' +
+      '</div>';
+
+    return;
+  }
+
+
+  feed.innerHTML =
+    announcements
+      .slice(
+        0,
+        6
+      )
+      .map(
+        function (announcement) {
+
+          return (
+            '<div class="feed-item">' +
+
+              '<div class="feed-dot">📌</div>' +
+
+              '<div>' +
+
+                '<div class="feed-title">' +
+                escapeHtml(
+                  announcement.text
+                ) +
+                '</div>' +
+
+                '<div class="feed-meta">' +
+                timeAgo(
+                  announcement.date
+                ) +
+                '</div>' +
+
+              '</div>' +
+
+            '</div>'
+          );
+
+        }
+      )
+      .join('');
+}
+
+</script>
+
+</body>
+</html>

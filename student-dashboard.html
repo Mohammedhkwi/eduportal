@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard — EduPortal</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+  /* Account dropdown */
+  .account-menu-wrap {
+    position: relative;
+  }
+
+  .user-chip {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .user-chip:hover {
+    opacity: 0.9;
+  }
+
+  .user-chip-caret {
+    font-size: 10px;
+    margin-left: 5px;
+    opacity: 0.65;
+  }
+
+  .account-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 220px;
+    background: var(--card, #fff);
+    border: 1px solid rgba(120, 140, 170, 0.2);
+    border-radius: 14px;
+    box-shadow: 0 14px 35px rgba(20, 45, 80, 0.16);
+    padding: 8px;
+    z-index: 9999;
+  }
+
+  .account-dropdown.show {
+    display: block;
+  }
+
+  .account-dropdown-head {
+    padding: 10px 12px 12px;
+    border-bottom: 1px solid rgba(120, 140, 170, 0.15);
+    margin-bottom: 6px;
+  }
+
+  .account-dropdown-name {
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .account-dropdown-role {
+    font-size: 12px;
+    opacity: 0.65;
+    margin-top: 3px;
+  }
+
+  .account-dropdown-item {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    text-decoration: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .account-dropdown-item:hover {
+    background: rgba(70, 120, 210, 0.09);
+  }
+
+  .account-dropdown-item.logout-item {
+    color: #d62839;
+  }
+
+  [data-theme="dark"] .account-dropdown {
+    background: #172033;
+    border-color: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+</style>
+</head>
+
+<body data-page="student-dashboard">
+
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a href="student-dashboard.html" class="brand">
+      <div class="ring-logo"></div>
+      <span class="brand-text-main">EduPortal</span>
+      <span class="brand-role">Student</span>
+    </a>
+
+    <button class="hamburger" data-hamburger>☰</button>
+
+    <div class="nav-links" data-nav-links>
+      <a href="student-dashboard.html" class="active" data-i18n="dashboard">
+        Dashboard
+      </a>
+
+      <a href="student-elearning.html" data-i18n="mySubjects">
+        My Subjects
+      </a>
+
+      <a href="student-calendar.html" data-i18n="calendar">
+        Calendar
+      </a>
+
+      <a href="student-academic.html" data-i18n="academicSystem">
+        Academic System
+      </a>
+    </div>
+
+    <div class="nav-right">
+
+      <!-- LIGHT / DARK MODE -->
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode"
+        aria-label="Toggle theme">
+        <span data-theme-icon>🌙</span>
+      </button>
+
+      <!-- LANGUAGE -->
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language">
+        <span data-lang-icon>AR</span>
+      </button>
+
+      <!-- USER ACCOUNT MENU -->
+      <div class="account-menu-wrap">
+
+        <button
+          class="user-chip"
+          id="userMenuButton"
+          type="button">
+
+          <div class="user-avatar" id="userAvatar">--</div>
+
+          <span
+            class="user-chip-name"
+            id="userChipName">
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">▼</span>
+        </button>
+
+        <div
+          class="account-dropdown"
+          id="userMenu">
+
+          <div class="account-dropdown-head">
+            <div
+              class="account-dropdown-name"
+              id="dropdownUserName">
+              Student
+            </div>
+
+            <div class="account-dropdown-role">
+              Student Account
+            </div>
+          </div>
+
+          <a
+            class="account-dropdown-item"
+            href="student-settings.html">
+            ⚙️ Settings
+          </a>
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout>
+            🚪 Logout
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<div class="container page-shell">
+
+  <div class="page-head">
+    <h1 id="welcomeHeader">Welcome back!</h1>
+
+    <p id="welcomeSub">
+      Here's what's happening with your studies today.
+    </p>
+  </div>
+
+
+  <!-- Quick-link icon tiles -->
+  <div class="tile-row">
+
+    <a
+      href="student-elearning.html"
+      class="tile">
+
+      <div class="tile-icon">💻</div>
+
+      <span data-i18n="eLearningPlatform">
+        E-Learning Platform
+      </span>
+    </a>
+
+
+    <a
+      href="student-academic.html"
+      class="tile">
+
+      <div class="tile-icon">🎓</div>
+
+      <span data-i18n="academicSystem">
+        Academic System
+      </span>
+    </a>
+
+
+    <a
+      href="student-calendar.html"
+      class="tile">
+
+      <div class="tile-icon">🗓️</div>
+
+      <span data-i18n="calendar">
+        Calendar
+      </span>
+    </a>
+
+  </div>
+
+
+  <!-- Metrics -->
+  <div
+    class="metrics-strip"
+    id="metricsStrip">
+  </div>
+
+
+  <div class="dash-grid">
+
+    <!-- Announcements -->
+    <div>
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            <span data-i18n="announcements">
+              📢 Announcements
+            </span>
+          </h3>
+
+          <div class="chip-tabs">
+            <span
+              class="chip-tab active"
+              data-i18n="all">
+              All
+            </span>
+          </div>
+
+        </div>
+
+        <div id="announcementsFeed"></div>
+      </div>
+    </div>
+
+
+    <!-- Important Events -->
+    <div>
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            <span data-i18n="importantEvents">
+              📅 Important Events
+            </span>
+          </h3>
+
+          <div class="chip-tabs">
+
+            <button
+              class="chip-tab active"
+              data-cal-filter="all"
+              data-i18n="all">
+              All
+            </button>
+
+            <button
+              class="chip-tab"
+              data-cal-filter="upcoming"
+              data-i18n="upcoming">
+              Upcoming
+            </button>
+
+            <button
+              class="chip-tab"
+              data-cal-filter="exams"
+              data-i18n="exams">
+              Exams
+            </button>
+
+          </div>
+        </div>
+
+        <div id="calendarFeed"></div>
+      </div>
+    </div>
+
+
+    <!-- Notifications -->
+    <div>
+      <div class="panel">
+
+        <div class="panel-head">
+
+          <h3>
+            <span data-i18n="notifications">
+              🔔 Notifications
+            </span>
+          </h3>
+
+          <div class="chip-tabs">
+            <span
+              class="chip-tab active"
+              id="notifTabAll"
+              data-i18n="all">
+              All
+            </span>
+          </div>
+
+        </div>
+
+        <div id="alertsFeed"></div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- My Subjects -->
+  <div class="panel">
+
+    <div class="panel-head">
+
+      <h3>
+        <span data-i18n="mySubjects">
+          📚 My Subjects
+        </span>
+      </h3>
+
+      <a
+        href="student-elearning.html"
+        class="link-btn">
+        View all →
+      </a>
+
+    </div>
+
+    <div id="miniSubjects"></div>
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+/* =========================================================
+   STUDENT DASHBOARD
+========================================================= */
+
+function initStudentDashboard() {
+
+  const user = requireAuth('student');
+
+  if (!user) return;
+
+
+  document.getElementById('welcomeHeader').textContent =
+    'Welcome, ' +
+    user.name.split(' ')[0] +
+    '!';
+
+
+  document.getElementById('welcomeSub').textContent =
+    'You are enrolled as a ' +
+    user.level +
+    ' student. Here is your latest snapshot.';
+
+
+  document.getElementById('userAvatar').textContent =
+    initials(user.name);
+
+
+  document.getElementById('userChipName').textContent =
+    user.name;
+
+
+  document.getElementById('dropdownUserName').textContent =
+    user.name;
+
+
+  initStudentAccountMenu();
+
+
+  renderMetrics(user);
+
+  renderAnnouncements(user);
+
+  renderAlerts(user);
+
+  renderCalendar('all');
+
+  renderMiniSubjects(user);
+
+
+  document
+    .querySelectorAll('[data-cal-filter]')
+    .forEach(function (btn) {
+
+      btn.addEventListener(
+        'click',
+        function () {
+
+          document
+            .querySelectorAll('[data-cal-filter]')
+            .forEach(function (b) {
+              b.classList.remove('active');
+            });
+
+          btn.classList.add('active');
+
+          renderCalendar(
+            btn.getAttribute('data-cal-filter')
+          );
+        }
+      );
+
+    });
+}
+
+
+/* =========================================================
+   ACCOUNT DROPDOWN
+========================================================= */
+
+function initStudentAccountMenu() {
+
+  const button =
+    document.getElementById('userMenuButton');
+
+  const menu =
+    document.getElementById('userMenu');
+
+
+  if (!button || !menu) return;
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+      menu.classList.toggle('show');
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove('show');
+
+    }
+  );
+}
+
+
+/* =========================================================
+   METRICS
+========================================================= */
+
+function renderMetrics(user) {
+
+  const attendance =
+    computeStudentAttendance(user.id);
+
+
+  const overallGrade =
+    computeStudentOverallGrade(user.id);
+
+
+  const fees =
+    Number(user.outstandingFees || 0);
+
+
+  const feesLabel =
+    fees > 0
+      ? ('$' + fees)
+      : '$0 (Paid)';
+
+
+  const isGov =
+    user.schoolType === 'government';
+
+
+  const rows = [
+
+    {
+      icon: '🎯',
+      tone: 'tone-navy',
+      label: 'Overall Grade',
+      value:
+        overallGrade === null
+          ? '—'
+          : overallGrade + '%'
+    },
+
+    {
+      icon: '🗓️',
+      tone:
+        attendance.rate === null
+          ? 'tone-navy'
+          : (
+              attendance.rate < 90
+                ? 'tone-red'
+                : 'tone-green'
+            ),
+      label: 'Attendance Rate',
+      value:
+        attendance.rate === null
+          ? '—'
+          : attendance.rate + '%'
+    },
+
+    {
+      icon: '🚫',
+      tone:
+        attendance.absent > 0
+          ? 'tone-red'
+          : 'tone-green',
+      label: 'Total Absences',
+      value:
+        attendance.absent +
+        ' day' +
+        (
+          attendance.absent === 1
+            ? ''
+            : 's'
+        )
+    },
+
+    {
+      icon: '🏫',
+      tone: 'tone-sky',
+      label: 'Class Level',
+      value: user.level || '—'
+    }
+
+  ];
+
+
+  if (!isGov) {
+
+    rows.push({
+
+      icon: '💳',
+
+      tone:
+        fees > 0
+          ? 'tone-red'
+          : 'tone-green',
+
+      label:
+        'Outstanding Fees',
+
+      value:
+        feesLabel
+
+    });
+
+  }
+
+
+  const panels = [];
+
+
+  for (
+    let i = 0;
+    i < rows.length;
+    i += 2
+  ) {
+
+    panels.push(
+      rows.slice(i, i + 2)
+    );
+
+  }
+
+
+  document
+    .getElementById('metricsStrip')
+    .innerHTML =
+
+      panels.map(function (pair) {
+
+        return (
+
+          '<div class="metric-panel">' +
+
+          pair.map(function (m) {
+
+            return (
+
+              '<div class="metric-row">' +
+
+                '<div class="metric-left">' +
+
+                  '<div class="metric-icon ' +
+                    m.tone +
+                  '"></div>' +
+
+                  '<div>' +
+
+                    '<div class="metric-label">' +
+                      m.label +
+                    '</div>' +
+
+                    '<div class="metric-value">' +
+                      m.value +
+                    '</div>' +
+
+                  '</div>' +
+
+                '</div>' +
+
+              '</div>'
+
+            );
+
+          }).join('') +
+
+          '</div>'
+
+        );
+
+      }).join('');
+
+
+  const iconEls =
+    document.querySelectorAll(
+      '#metricsStrip .metric-icon'
+    );
+
+
+  iconEls.forEach(
+    function (el, i) {
+
+      el.textContent =
+        rows[i].icon;
+
+    }
+  );
+}
+
+
+/* =========================================================
+   ANNOUNCEMENTS
+========================================================= */
+
+function renderAnnouncements(user) {
+
+  const subjects =
+    getSubjects().filter(function (s) {
+
+      return (
+        Array.isArray(s.students) &&
+        s.students.indexOf(user.id) !== -1
+      );
+
+    });
+
+
+  const subjectCodes =
+    subjects.map(function (s) {
+      return s.code;
+    });
+
+
+  const all =
+    getAnnouncements()
+      .filter(function (a) {
+
+        return (
+          !a.subjectCode ||
+          subjectCodes.indexOf(
+            a.subjectCode
+          ) !== -1
+        );
+
+      })
+      .sort(function (a, b) {
+
+        return b.date - a.date;
+
+      });
+
+
+  const feed =
+    document.getElementById(
+      'announcementsFeed'
+    );
+
+
+  if (all.length === 0) {
+
+    feed.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="es-icon">📭</div>' +
+        '<h3>No announcements yet</h3>' +
+        '<p style="font-size:13px;">' +
+          'Join a subject to see updates from your teachers.' +
+        '</p>' +
+      '</div>';
+
+    return;
+
+  }
+
+
+  feed.innerHTML =
+    all.slice(0, 6)
+      .map(function (a) {
+
+        const subject =
+          getSubjects().find(
+            function (s) {
+              return s.code === a.subjectCode;
+            }
+          );
+
+
+        const subjName =
+          a.subjectCode
+            ? (
+                subject
+                  ? subject.name
+                  : 'Subject'
+              )
+            : 'School-wide';
+
+
+        return (
+
+          '<div class="feed-item">' +
+
+            '<div class="feed-dot">📌</div>' +
+
+            '<div>' +
+
+              '<div class="feed-title">' +
+                escapeHtml(a.authorName || 'Teacher') +
+              '</div>' +
+
+              '<span class="badge badge-navy">' +
+                escapeHtml(subjName) +
+              '</span>' +
+
+              '<div class="feed-meta">' +
+                timeAgo(a.date) +
+              '</div>' +
+
+              '<div class="feed-text">' +
+                escapeHtml(a.text) +
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+
+        );
+
+      }).join('');
+
+}
+
+
+/* =========================================================
+   ALERTS
+========================================================= */
+
+function renderAlerts(user) {
+
+  const joinedAny =
+    getSubjects().some(function (s) {
+
+      return (
+        Array.isArray(s.students) &&
+        s.students.indexOf(user.id) !== -1
+      );
+
+    });
+
+
+  if (!joinedAny) {
+
+    document
+      .getElementById('alertsFeed')
+      .innerHTML =
+
+        '<div class="alert-box ok">' +
+
+        '👋 Welcome to EduPortal! Join a subject from ' +
+
+        '<a href="student-elearning.html" ' +
+        'style="color:inherit;text-decoration:underline;">' +
+
+        'My Subjects' +
+
+        '</a> ' +
+
+        'to start tracking your grades and attendance.' +
+
+        '</div>';
+
+    return;
+
+  }
+
+
+  const attendance =
+    computeStudentAttendance(user.id);
+
+
+  const overallGrade =
+    computeStudentOverallGrade(user.id);
+
+
+  const alerts = [];
+
+
+  if (attendance.absent > 0) {
+
+    alerts.push({
+
+      type:
+        attendance.rate !== null &&
+        attendance.rate < 90
+          ? 'danger'
+          : 'warning',
+
+      text:
+        'You have been marked absent ' +
+
+        attendance.absent +
+
+        ' time' +
+
+        (
+          attendance.absent === 1
+            ? ''
+            : 's'
+        ) +
+
+        (
+          attendance.rate !== null
+            ? (
+                ' (attendance rate: ' +
+                attendance.rate +
+                '%).'
+              )
+            : '.'
+        )
+
+    });
+
+  }
+
+
+  const fees =
+    Number(user.outstandingFees || 0);
+
+
+  if (
+    user.schoolType !== 'government' &&
+    fees > 0
+  ) {
+
+    alerts.push({
+
+      type: 'warning',
+
+      text:
+        'You have $' +
+        fees +
+        ' in outstanding fees.'
+
+    });
+
+  }
+
+
+  if (
+    overallGrade !== null &&
+    overallGrade < 75
+  ) {
+
+    alerts.push({
+
+      type: 'warning',
+
+      text:
+        'Your overall grade has dropped below 75%.'
+
+    });
+
+  }
+
+
+  if (alerts.length === 0) {
+
+    alerts.push({
+
+      type: 'ok',
+
+      text:
+        'You\'re all caught up — no active alerts right now. Keep it up!'
+
+    });
+
+  }
+
+
+  document
+    .getElementById('alertsFeed')
+    .innerHTML =
+
+      alerts.map(function (a) {
+
+        return (
+
+          '<div class="alert-box ' +
+
+          (
+            a.type === 'ok'
+              ? 'ok'
+              : (
+                  a.type === 'danger'
+                    ? 'danger'
+                    : ''
+                )
+          ) +
+
+          '">' +
+
+          (
+            a.type === 'ok'
+              ? '✅ '
+              : (
+                  a.type === 'danger'
+                    ? '⛔ '
+                    : '⚠️ '
+                )
+          ) +
+
+          a.text +
+
+          '</div>'
+
+        );
+
+      }).join('');
+
+}
+
+
+/* =========================================================
+   CALENDAR
+========================================================= */
+
+function renderCalendar(filter) {
+
+  const el =
+    document.getElementById(
+      'calendarFeed'
+    );
+
+
+  const labels = {
+
+    all:
+      'events',
+
+    upcoming:
+      'upcoming events',
+
+    exams:
+      'scheduled exams'
+
+  };
+
+
+  /*
+    Keep dashboard safe even if calendar helpers
+    are not yet available in app.js.
+  */
+
+  if (
+    typeof eventsForStudent !== 'function' ||
+    typeof eventMatchesFilter !== 'function'
+  ) {
+
+    el.innerHTML =
+      '<p class="text-muted" ' +
+      'style="font-size:13px;padding:6px 0;">' +
+      'No ' +
+      (labels[filter] || 'events') +
+      ' to show yet.' +
+      '</p>';
+
+    return;
+
+  }
+
+
+  const user =
+    getCurrentUser();
+
+
+  const events =
+    eventsForStudent(user)
+      .filter(function (e) {
+
+        return eventMatchesFilter(
+          e,
+          filter
+        );
+
+      })
+      .sort(function (a, b) {
+
+        return (
+          new Date(a.date) -
+          new Date(b.date)
+        );
+
+      });
+
+
+  if (events.length === 0) {
+
+    el.innerHTML =
+      '<p class="text-muted" ' +
+      'style="font-size:13px;padding:6px 0;">' +
+
+      'No ' +
+      (labels[filter] || 'events') +
+      ' to show yet.' +
+
+      '</p>';
+
+    return;
+
+  }
+
+
+  el.innerHTML =
+    events
+      .slice(0, 8)
+      .map(function (e) {
+
+        const d =
+          new Date(e.date);
+
+
+        const subject =
+          getSubjects().find(
+            function (s) {
+              return s.code === e.subjectCode;
+            }
+          );
+
+
+        const subj =
+          e.subjectCode
+            ? (
+                subject
+                  ? subject.name
+                  : 'Subject'
+              )
+            : 'School-wide';
+
+
+        return (
+
+          '<div class="cal-item">' +
+
+            '<div class="cal-date">' +
+
+              '<b>' +
+                d.getDate() +
+              '</b>' +
+
+              '<span>' +
+
+                d.toLocaleString(
+                  undefined,
+                  { month: 'short' }
+                ) +
+
+              '</span>' +
+
+            '</div>' +
+
+            '<div>' +
+
+              '<div class="feed-title">' +
+                escapeHtml(e.title) +
+              '</div>' +
+
+              '<div class="feed-meta">' +
+
+                escapeHtml(subj) +
+
+                ' · ' +
+
+                d.toLocaleString(
+                  undefined,
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  }
+                ) +
+
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+
+        );
+
+      }).join('');
+
+}
+
+
+/* =========================================================
+   MINI SUBJECTS
+========================================================= */
+
+function renderMiniSubjects(user) {
+
+  const subjects =
+    getSubjects().filter(function (s) {
+
+      return (
+        Array.isArray(s.students) &&
+        s.students.indexOf(user.id) !== -1
+      );
+
+    });
+
+
+  const el =
+    document.getElementById(
+      'miniSubjects'
+    );
+
+
+  if (subjects.length === 0) {
+
+    el.innerHTML =
+
+      '<p class="text-muted" style="font-size:13.5px;">' +
+
+      'You haven\'t joined any subjects yet. Head to ' +
+
+      '<a href="student-elearning.html" ' +
+      'style="color:var(--blue);font-weight:700;">' +
+
+      'My Subjects' +
+
+      '</a> ' +
+
+      'to join one with a code.' +
+
+      '</p>';
+
+    return;
+
+  }
+
+
+  el.innerHTML =
+    subjects
+      .slice(0, 4)
+      .map(function (s) {
+
+        return (
+
+          '<div class="feed-item">' +
+
+            '<div class="feed-dot">📘</div>' +
+
+            '<div>' +
+
+              '<div class="feed-title">' +
+                escapeHtml(s.name) +
+              '</div>' +
+
+              '<div class="feed-meta">' +
+                escapeHtml(s.teacherName || '') +
+                (
+                  s.track
+                    ? ' · ' + escapeHtml(s.track)
+                    : ''
+                ) +
+              '</div>' +
+
+            '</div>' +
+
+          '</div>'
+
+        );
+
+      }).join('');
+
+}
+
+</script>
+
+</body>
+</html>

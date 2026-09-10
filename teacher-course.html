@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subject — EduPortal</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.account-menu-wrap { position: relative; }
+.user-chip { border: none; cursor: pointer; font-family: inherit; }
+.user-chip:hover { opacity: 0.9; }
+.user-chip-caret { font-size: 10px; margin-left: 5px; opacity: 0.65; }
+.account-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 220px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 9999;
+}
+.account-dropdown.show { display: block; }
+.account-dropdown-head { padding: 10px 12px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+.account-dropdown-name { font-weight: 800; font-size: 14px; }
+.account-dropdown-role { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.account-dropdown-item {
+  width: 100%; box-sizing: border-box; display: flex; gap: 9px; align-items: center;
+  padding: 10px 12px; border: none; border-radius: 9px; background: transparent;
+  text-decoration: none; color: var(--text); font-family: inherit; font-size: 13.5px; cursor: pointer; text-align: left;
+}
+.account-dropdown-item:hover { background: var(--surface-2); }
+.account-dropdown-item.logout-item { color: var(--danger); }
+</style>
+</head>
+<body data-page="teacher-course">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="teacher-dashboard.html" class="brand">
+      <div class="ring-logo"></div>
+      <span class="brand-text-main">EduPortal</span> <span class="brand-role">Teacher</span>
+    </a>
+    <button class="hamburger" data-hamburger>☰</button>
+    <div class="nav-links" data-nav-links>
+      <a href="teacher-dashboard.html" data-i18n="dashboard">Dashboard</a>
+      <a href="teacher-manage.html" class="active" data-i18n="manageSubjects">Manage Subjects</a>
+      <a href="teacher-timetable.html" data-i18n="timetable">Timetable</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" data-theme-toggle title="Light / Dark mode" aria-label="Toggle theme"><span data-theme-icon>🌙</span></button>
+      <button class="icon-btn" data-lang-toggle title="Switch language"><span data-lang-icon>AR</span></button>
+
+      <div class="account-menu-wrap">
+        <button class="user-chip" id="teacherUserMenuButton" type="button">
+          <div class="user-avatar" id="userAvatar">--</div>
+          <span class="user-chip-name" id="userChipName">Loading…</span>
+          <span class="user-chip-caret">▼</span>
+        </button>
+
+        <div class="account-dropdown" id="teacherUserMenu">
+          <div class="account-dropdown-head">
+            <div class="account-dropdown-name" id="dropdownTeacherName">Teacher</div>
+            <div class="account-dropdown-role">Teacher Account</div>
+          </div>
+          <a class="account-dropdown-item" href="teacher-settings.html">⚙️ Settings</a>
+          <button type="button" class="account-dropdown-item logout-item" data-logout>🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container page-shell">
+  <div id="courseLoadStatus" style="display:none; margin:16px 0; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:13px;"></div>
+  <a href="teacher-manage.html" class="link-btn" style="display:inline-block; margin:18px 0 4px; font-size:12.5px; font-weight:700; color:var(--blue);" data-i18n="backToSubjects">← Back to Subjects</a>
+
+  <div class="page-head" style="padding-top:6px;">
+    <h1 id="courseTitle">Subject</h1>
+    <p id="courseMeta">Code · Level</p>
+  </div>
+
+  <div class="content-tabs">
+    <button type="button" class="content-tab-btn active" data-content-tab="materials">📄 <span data-i18n="materials">Materials</span></button>
+    <button type="button" class="content-tab-btn" data-content-tab="quizzes">📝 <span data-i18n="quizzesExams">Quizzes / Exams</span></button>
+    <button type="button" class="content-tab-btn" data-content-tab="homework">📚 <span data-i18n="homework">Homework</span></button>
+    <button type="button" class="content-tab-btn" data-content-tab="roster">👥 <span data-i18n="classRoster">Roster &amp; Grades</span></button>
+    <button type="button" class="content-tab-btn" data-content-tab="attendance">🗓️ <span data-i18n="attendance">Attendance</span></button>
+  </div>
+
+  <div class="content-pane active" id="paneMaterials">
+    <div class="flex-between" style="margin-bottom:12px;"><span></span><button class="btn btn-primary btn-sm" id="openAddMaterialBtn">➕ Add Material</button></div>
+    <div id="materialsList"></div>
+  </div>
+
+  <div class="content-pane" id="paneQuizzes">
+    <div class="flex-between" style="margin-bottom:12px;"><span></span><button class="btn btn-primary btn-sm" id="openAddQuizBtn">➕ Create Quiz / Exam</button></div>
+    <div id="quizzesList"></div>
+  </div>
+
+  <div class="content-pane" id="paneHomework">
+    <div class="flex-between" style="margin-bottom:12px;"><span></span><button class="btn btn-primary btn-sm" id="openAddHomeworkBtn">➕ Add Homework</button></div>
+    <div id="homeworkList"></div>
+  </div>
+
+  <div class="content-pane" id="paneRoster">
+    <p class="text-muted" style="font-size:12.5px; margin-bottom:10px;">Add grades per student, or advance a student to the next class level once their average clears <span id="promotionThresholdLabel"></span>%.</p>
+    <div class="table-wrap">
+      <table class="data-table" id="rosterViewerTable">
+        <thead><tr><th>Student</th><th>Grade Level</th><th>Avg. Grade</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="content-pane" id="paneAttendance">
+    <p class="text-muted" style="font-size:12.5px; margin-bottom:6px;" id="attendanceTodayLabel"></p>
+    <div class="table-wrap">
+      <table class="data-table" id="attendanceRosterTable">
+        <thead><tr><th>Student</th><th>Today</th><th>Present</th><th>Absent</th><th>Rate</th><th>Mark</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Grade Modal -->
+<div class="modal-overlay" id="gradeModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeGradeModalBtn">✕</button>
+    <h2>Add a Grade</h2>
+    <p class="modal-sub" id="gradeModalSub">Recording a grade for this student.</p>
+    <form id="addGradeForm" novalidate>
+      <div class="form-msg" id="addGradeMsg"></div>
+      <div class="field" data-field="label">
+        <label for="gradeLabel">Assignment / Component</label>
+        <input type="text" id="gradeLabel" placeholder="e.g. Midterm Exam, Homework 3">
+        <div class="field-error">Please name this grade (min. 2 characters).</div>
+      </div>
+      <div class="field" data-field="score">
+        <label for="gradeScore">Score (out of 100)</label>
+        <input type="number" id="gradeScore" min="0" max="100" step="1" placeholder="e.g. 88">
+        <div class="field-error">Please enter a score between 0 and 100.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save Grade</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Material Modal -->
+<div class="modal-overlay" id="materialModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeMaterialModalBtn">✕</button>
+    <h2>Add Course Material</h2>
+    <p class="modal-sub">Upload a PDF/PowerPoint/Doc, or link out to something online.</p>
+    <form id="addMaterialForm" novalidate>
+      <div class="form-msg" id="addMaterialMsg"></div>
+      <div class="field" data-field="section">
+        <label>Section</label>
+        <div class="section-radio-row">
+          <label><input type="radio" name="matSection" value="syllabus" checked> Syllabus</label>
+          <label><input type="radio" name="matSection" value="textbook"> Textbook Reference</label>
+          <label><input type="radio" name="matSection" value="slides"> Slides</label>
+        </div>
+      </div>
+      <div class="field" data-field="label">
+        <label for="matLabel">Title</label>
+        <input type="text" id="matLabel" placeholder="e.g. Chapter 4 Slides">
+        <div class="field-error">Please give this material a title (min. 2 characters).</div>
+      </div>
+      <div class="field" data-field="type">
+        <label for="matType">Type</label>
+        <select id="matType">
+          <option value="PDF">PDF</option>
+          <option value="PPTX">PowerPoint (PPTX)</option>
+          <option value="DOC">Word Document</option>
+          <option value="LINK">External Link</option>
+        </select>
+      </div>
+      <div class="field" data-field="file" id="matFileField">
+        <label for="matFile">File</label>
+        <div class="file-drop">
+          Choose a PDF, PPT/PPTX, or DOC/DOCX file (max ~1.5MB stored in this browser demo).
+          <input type="file" id="matFile" accept=".pdf,.ppt,.pptx,.doc,.docx">
+        </div>
+        <div class="field-error">Please choose a file to upload.</div>
+      </div>
+      <div class="field" data-field="url" id="matUrlField" style="display:none;">
+        <label for="matUrl">URL</label>
+        <input type="text" id="matUrl" placeholder="https://…">
+        <div class="field-error">Please enter a valid link (starting with http:// or https://).</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Add Material</button>
+    </form>
+  </div>
+</div>
+
+<!-- Create Quiz Modal -->
+<div class="modal-overlay" id="quizModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeQuizModalBtn">✕</button>
+    <h2>Create Quiz / Exam</h2>
+    <p class="modal-sub">Set a title and a time limit. A unique access code is generated for students to start it.</p>
+    <form id="addQuizForm" novalidate>
+      <div class="form-msg" id="addQuizMsg"></div>
+      <div class="field" data-field="title">
+        <label for="quizTitle">Quiz / Exam Title</label>
+        <input type="text" id="quizTitle" placeholder="e.g. Chapter 3 Quiz">
+        <div class="field-error">Please give this quiz a title (min. 2 characters).</div>
+      </div>
+      <div class="field" data-field="time">
+        <label for="quizTime" data-i18n="timeLimit">Time Limit</label>
+        <select id="quizTime">
+          <option value="10">10 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="20">20 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="90">90 minutes</option>
+        </select>
+      </div>
+      <div class="field" data-field="mode">
+        <label data-i18n="quizMode">Quiz Mode</label>
+        <div class="section-radio-row" style="flex-direction:column; align-items:stretch;">
+          <label style="justify-content:flex-start;"><input type="radio" name="quizMode" value="free" checked> <span data-i18n="freeMode">Free (students can navigate freely)</span></label>
+          <label style="justify-content:flex-start;"><input type="radio" name="quizMode" value="locked"> <span data-i18n="lockedMode">Locked (exit-monitored, one attempt)</span></label>
+        </div>
+        <div class="field-hint">Locked mode ends the quiz immediately if the student switches tabs or leaves the page — they'll need you to authorize a retry.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create Quiz &amp; Generate Code</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Homework Modal -->
+<div class="modal-overlay" id="homeworkModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeHomeworkModalBtn">✕</button>
+    <h2>Add Homework</h2>
+    <p class="modal-sub">Set when it opens and when it's due.</p>
+    <form id="addHomeworkForm" novalidate>
+      <div class="form-msg" id="addHomeworkMsg"></div>
+      <div class="field" data-field="title">
+        <label for="hwTitle">Title</label>
+        <input type="text" id="hwTitle" placeholder="e.g. Problem Set 4">
+        <div class="field-error">Please give this homework a title (min. 2 characters).</div>
+      </div>
+      <div class="field" data-field="description">
+        <label for="hwDesc">Instructions (optional)</label>
+        <textarea id="hwDesc" placeholder="Describe what students need to do…"></textarea>
+      </div>
+      <div class="field" data-field="start">
+        <label for="hwStart">Opens At</label>
+        <input type="datetime-local" id="hwStart">
+        <div class="field-error">Please choose a start date and time.</div>
+      </div>
+      <div class="field" data-field="due">
+        <label for="hwDue">Due At</label>
+        <input type="datetime-local" id="hwDue">
+        <div class="field-error">Due date must be after the start date.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Add Homework</button>
+    </form>
+  </div>
+</div>
+
+<!-- Question Editor Modal (shared by quizzes and homework) -->
+<div class="modal-overlay" id="questionModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeQuestionModalBtn">✕</button>
+    <h2 id="questionModalTitle">Manage Questions</h2>
+    <p class="modal-sub" id="questionModalSub">Add questions students will see. Attach a file if needed.</p>
+
+    <div id="existingQuestionsList" style="margin-bottom:16px;"></div>
+
+    <form id="addQuestionForm" novalidate>
+      <div class="form-msg" id="addQuestionMsg"></div>
+      <div class="field" data-field="text">
+        <label for="qText">Question</label>
+        <textarea id="qText" placeholder="Type the question…"></textarea>
+        <div class="field-error">Please write the question (min. 3 characters).</div>
+      </div>
+      <div class="field" data-field="type" id="qTypeField">
+        <label for="qType">Answer Type</label>
+        <select id="qType">
+          <option value="mcq">Multiple Choice</option>
+          <option value="short">Short Answer</option>
+        </select>
+      </div>
+      <div id="qOptionsWrap">
+        <div class="field" data-field="opt0">
+          <label>Option 1</label>
+          <div class="flex gap-8"><input type="radio" name="qCorrect" value="0" checked style="width:20px; flex-shrink:0;"><input type="text" id="qOpt0" placeholder="Option 1 text" style="flex:1;"></div>
+        </div>
+        <div class="field" data-field="opt1">
+          <label>Option 2</label>
+          <div class="flex gap-8"><input type="radio" name="qCorrect" value="1" style="width:20px; flex-shrink:0;"><input type="text" id="qOpt1" placeholder="Option 2 text" style="flex:1;"></div>
+        </div>
+        <div class="field" data-field="opt2">
+          <label>Option 3 (optional)</label>
+          <div class="flex gap-8"><input type="radio" name="qCorrect" value="2" style="width:20px; flex-shrink:0;"><input type="text" id="qOpt2" placeholder="Option 3 text" style="flex:1;"></div>
+        </div>
+        <div class="field" data-field="opt3">
+          <label>Option 4 (optional)</label>
+          <div class="flex gap-8"><input type="radio" name="qCorrect" value="3" style="width:20px; flex-shrink:0;"><input type="text" id="qOpt3" placeholder="Option 4 text" style="flex:1;"></div>
+        </div>
+        <div class="field-hint" style="margin-bottom:14px;">Select the radio button next to the correct option — used to auto-grade if every question in the quiz is multiple choice.</div>
+      </div>
+      <div class="field" data-field="marks">
+        <label for="qMarks">Marks</label>
+        <input type="number" id="qMarks" min="1" step="1" value="1" placeholder="e.g. 5">
+        <div class="field-error">Please enter at least 1 mark for this question.</div>
+        <div class="field-hint">The quiz overall mark is calculated automatically from all question marks.</div>
+      </div>
+      <div class="field" data-field="attachment">
+        <label for="qFile">Attach a file (optional)</label>
+        <div class="file-drop">
+          Diagram, reading, worksheet, etc. (max ~1.5MB stored in this browser demo).
+          <input type="file" id="qFile" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Add Question</button>
+    </form>
+  </div>
+</div>
+
+<!-- Lockouts Modal (locked quizzes only) -->
+<div class="modal-overlay" id="lockoutsModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="closeLockoutsModalBtn">✕</button>
+    <h2 data-i18n="lockedOutStudents">Locked-out students</h2>
+    <p class="modal-sub">These students left this quiz while it was in Locked mode. Authorize a retry to let them start again.</p>
+    <div id="lockoutsList"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* =========================================================
+   teacher-course.html — a single subject's own page: content
+   authoring, roster & grades, and attendance, all in one place
+   (merged from what used to be teacher-manage.html + teacher-attendance.html)
+   ========================================================= */
+let CURRENT_TEACHER = null;
+let CURRENT_SUBJECT_CODE = null;
+let GRADE_MODAL_STUDENT_ID = null;
+
+async function initTeacherCourse() {
+  const user = requireAuth('teacher');
+  if (!user) return;
+  CURRENT_TEACHER = user;
+
+  document.getElementById('userAvatar').textContent = initials(user.name);
+  document.getElementById('userChipName').textContent = user.name;
+  document.getElementById('dropdownTeacherName').textContent = user.name;
+  initTeacherAccountMenu();
+  document.getElementById('promotionThresholdLabel').textContent = PROMOTION_THRESHOLD;
+  document.getElementById('attendanceTodayLabel').textContent = 'Mark today\'s attendance — ' + new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
+
+  const params = new URLSearchParams(window.location.search);
+  const codeFromUrl = params.get('code');
+  const savedCode = localStorage.getItem('sp_open_subject_code');
+  const code = codeFromUrl || savedCode;
+
+  if (!codeFromUrl && savedCode) {
+    try {
+      history.replaceState(null, '', 'teacher-course.html?code=' + encodeURIComponent(savedCode));
+    } catch (_) {}
+  }
+
+  const statusBox = document.getElementById('courseLoadStatus');
+
+  function showLoadError(message) {
+    statusBox.style.display = 'block';
+    statusBox.innerHTML = '<strong>Course page error:</strong><br>' + escapeHtml(String(message));
+    document.getElementById('courseTitle').textContent = 'Could not open subject';
+    document.getElementById('courseMeta').textContent = 'The page will stay open so we can see the problem.';
+  }
+
+  if (!code) {
+    showLoadError('No subject code was found. Go back to Manage Subjects and press Manage again.');
+    return;
+  }
+
+  let subject;
+  try {
+    if (typeof getSubjectFromBackend !== 'function') {
+      showLoadError('getSubjectFromBackend is missing from app.js.');
+      return;
+    }
+    subject = await getSubjectFromBackend(code);
+  } catch (error) {
+    console.error('Could not load subject:', error);
+    showLoadError(error && error.message ? error.message : 'Subject could not be loaded from the backend.');
+    return;
+  }
+
+  if (!subject) {
+    showLoadError('Backend returned no subject for code: ' + code);
+    return;
+  }
+
+  if (String(subject.teacherId) !== String(user.id)) {
+    showLoadError('Teacher mismatch. Subject teacherId=' + subject.teacherId + ', logged user id=' + user.id);
+    return;
+  }
+
+  CURRENT_SUBJECT_CODE = subject.code;
+
+  document.getElementById('courseTitle').textContent = subject.name + (subject.section ? ' — Section ' + subject.section : '');
+  document.title = subject.name + ' — EduPortal';
+  document.getElementById('courseMeta').textContent = 'Code: ' + subject.code + ' · ' + (subject.level || 'No level') + ' · ' + (subject.track || 'No track');
+
+  wireContentTabs();
+  wireGradeModal();
+  wireMaterialModal();
+  wireQuizModal();
+  wireHomeworkModal();
+  wireQuestionModal();
+
+  renderMaterialsList();
+  renderQuizzesList();
+  renderHomeworkList();
+  await renderRosterViewer();
+  await renderAttendanceRoster();
+}
+
+/* ---------------- Tabs ---------------- */
+function wireContentTabs() {
+  document.querySelectorAll('[data-content-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-content-tab]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      const tab = btn.getAttribute('data-content-tab');
+      document.getElementById('paneMaterials').classList.toggle('active', tab === 'materials');
+      document.getElementById('paneQuizzes').classList.toggle('active', tab === 'quizzes');
+      document.getElementById('paneHomework').classList.toggle('active', tab === 'homework');
+      document.getElementById('paneRoster').classList.toggle('active', tab === 'roster');
+      document.getElementById('paneAttendance').classList.toggle('active', tab === 'attendance');
+    });
+  });
+}
+
+/* ---------------- Backend course content helpers ---------------- */
+function getCachedCurrentSubject() {
+  return getSubjects().find(function (s) {
+    return String(s.code) === String(CURRENT_SUBJECT_CODE);
+  }) || null;
+}
+
+async function saveContentPatch(patch) {
+  if (typeof updateSubjectContentBackend !== 'function') {
+    throw new Error('updateSubjectContentBackend is missing from app.js.');
+  }
+  const updated = await updateSubjectContentBackend(CURRENT_SUBJECT_CODE, patch);
+  return updated;
+}
+
+/* ---------------- Materials ---------------- */
+function wireMaterialModal() {
+  const overlay = document.getElementById('materialModalOverlay');
+
+  document.getElementById('openAddMaterialBtn').addEventListener('click', function () {
+    const form = document.getElementById('addMaterialForm');
+    form.reset();
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addMaterialMsg'));
+    toggleMaterialTypeFields();
+    overlay.classList.add('show');
+  });
+
+  document.getElementById('closeMaterialModalBtn').addEventListener('click', function () {
+    overlay.classList.remove('show');
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+
+  document.getElementById('matType').addEventListener('change', toggleMaterialTypeFields);
+
+  function toggleMaterialTypeFields() {
+    const isLink = document.getElementById('matType').value === 'LINK';
+    document.getElementById('matFileField').style.display = isLink ? 'none' : 'block';
+    document.getElementById('matUrlField').style.display = isLink ? 'block' : 'none';
+  }
+
+  document.getElementById('addMaterialForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addMaterialMsg'));
+
+    const section = form.querySelector('input[name="matSection"]:checked').value;
+    const label = document.getElementById('matLabel').value.trim();
+    const type = document.getElementById('matType').value;
+    let valid = true;
+
+    if (label.length < 2) {
+      setFieldError(form.querySelector('[data-field="label"]'), 'Please give this material a title (min. 2 characters).');
+      valid = false;
+    }
+
+    const item = {
+      id: uid('mat'),
+      label: label,
+      type: type,
+      createdAt: Date.now()
+    };
+
+    if (type === 'LINK') {
+      const url = document.getElementById('matUrl').value.trim();
+      if (!/^https?:\/\/.+/.test(url)) {
+        setFieldError(form.querySelector('[data-field="url"]'), 'Please enter a valid link (starting with http:// or https://).');
+        valid = false;
+      }
+      item.url = url;
+    } else {
+      const file = document.getElementById('matFile').files[0];
+      if (!file) {
+        setFieldError(form.querySelector('[data-field="file"]'), 'Please choose a file to upload.');
+        valid = false;
+      } else {
+        try {
+          item.dataUrl = await readFileAsDataUrl(file);
+          item.fileName = file.name;
+        } catch (err) {
+          item.fileName = file.name;
+          showToast('The file is too large to store here. Saved the file name only.', 'error');
+        }
+      }
+    }
+
+    if (!valid) return;
+
+    try {
+      const subject = getCachedCurrentSubject();
+      if (!subject) throw new Error('Subject is not loaded.');
+      const items = Array.isArray(subject[section]) ? subject[section].slice() : [];
+      items.push(item);
+      const patch = {};
+      patch[section] = items;
+      await saveContentPatch(patch);
+      renderMaterialsList();
+      overlay.classList.remove('show');
+      showToast('Material saved to the backend.', 'success');
+    } catch (error) {
+      console.error('Save material error:', error);
+      showToast(error.message || 'Could not save material.', 'error');
+    }
+  });
+}
+
+function renderMaterialsList() {
+  const el = document.getElementById('materialsList');
+  const subject = getCachedCurrentSubject();
+  if (!subject) {
+    el.innerHTML = '';
+    return;
+  }
+
+  const sections = [
+    { key: 'syllabus', title: 'Syllabus' },
+    { key: 'textbook', title: 'Textbook Reference' },
+    { key: 'slides', title: 'Slides' }
+  ];
+
+  let html = '';
+  sections.forEach(function (sec) {
+    const items = Array.isArray(subject[sec.key]) ? subject[sec.key] : [];
+    html += '<div style="margin-bottom:16px;">' +
+      '<div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">' + sec.title + '</div>';
+
+    if (items.length === 0) {
+      html += '<p class="text-muted" style="font-size:12.5px;">Nothing added yet.</p>';
+    } else {
+      items.forEach(function (it) {
+        const action = it.type === 'LINK' && it.url
+          ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">Open</a>'
+          : (it.dataUrl
+              ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(it.dataUrl) + '" download="' + escapeHtml(it.fileName || it.label || 'file') + '">Open</a>'
+              : '');
+
+        html += '<div class="content-row"><div class="content-row-main">' +
+          '<div class="content-row-icon">' + (it.type === 'LINK' ? '🔗' : '📄') + '</div>' +
+          '<div><div class="content-row-title">' + escapeHtml(it.label || 'Material') + '</div>' +
+          '<div class="content-row-sub">' + escapeHtml(it.type || '') + (it.fileName ? ' · ' + escapeHtml(it.fileName) : '') + '</div></div>' +
+          '</div><div class="content-row-actions">' + action +
+          '<button class="btn btn-danger btn-sm" data-remove-material="' + sec.key + '|' + escapeHtml(String(it.id || '')) + '">Remove</button>' +
+          '</div></div>';
+      });
+    }
+    html += '</div>';
+  });
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('[data-remove-material]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const parts = btn.getAttribute('data-remove-material').split('|');
+      const section = parts[0];
+      const id = parts.slice(1).join('|');
+      try {
+        const subject = getCachedCurrentSubject();
+        const items = (subject && Array.isArray(subject[section]) ? subject[section] : []).filter(function (it) {
+          return String(it.id) !== String(id);
+        });
+        const patch = {};
+        patch[section] = items;
+        await saveContentPatch(patch);
+        renderMaterialsList();
+        showToast('Material removed.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not remove material.', 'error');
+      }
+    });
+  });
+}
+
+/* ---------------- Quizzes ---------------- */
+function wireQuizModal() {
+  const overlay = document.getElementById('quizModalOverlay');
+
+  document.getElementById('openAddQuizBtn').addEventListener('click', function () {
+    const form = document.getElementById('addQuizForm');
+    form.reset();
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addQuizMsg'));
+    overlay.classList.add('show');
+  });
+
+  document.getElementById('closeQuizModalBtn').addEventListener('click', function () {
+    overlay.classList.remove('show');
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+
+  document.getElementById('addQuizForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addQuizMsg'));
+
+    const title = document.getElementById('quizTitle').value.trim();
+    const time = parseInt(document.getElementById('quizTime').value, 10);
+    const mode = form.querySelector('input[name="quizMode"]:checked').value;
+
+    if (title.length < 2) {
+      setFieldError(form.querySelector('[data-field="title"]'), 'Please give this quiz a title (min. 2 characters).');
+      return;
+    }
+
+    const quiz = {
+      id: uid('quiz'),
+      title: title,
+      code: 'QZ-' + Math.floor(1000 + Math.random() * 9000),
+      timeLimitMinutes: time,
+      mode: mode,
+      questions: [],
+      totalMarks: 0,
+      submissions: {},
+      lockouts: {},
+      createdAt: Date.now()
+    };
+
+    try {
+      const subject = getCachedCurrentSubject();
+      if (!subject) throw new Error('Subject is not loaded.');
+      const quizzes = Array.isArray(subject.quizzes) ? subject.quizzes.slice() : [];
+      quizzes.push(quiz);
+      await saveContentPatch({ quizzes: quizzes });
+      renderQuizzesList();
+      overlay.classList.remove('show');
+      showToast('Quiz saved — code: ' + quiz.code, 'success');
+    } catch (error) {
+      console.error('Save quiz error:', error);
+      showToast(error.message || 'Could not save quiz.', 'error');
+    }
+  });
+}
+
+function renderQuizzesList() {
+  const el = document.getElementById('quizzesList');
+  const subject = getCachedCurrentSubject();
+  if (!subject) {
+    el.innerHTML = '';
+    return;
+  }
+
+  const quizzes = Array.isArray(subject.quizzes) ? subject.quizzes : [];
+  if (quizzes.length === 0) {
+    el.innerHTML = '<p class="text-muted" style="font-size:12.5px;">No quizzes or exams created yet.</p>';
+    return;
+  }
+
+  el.innerHTML = quizzes.map(function (q) {
+    const lockedCount = Object.keys(q.lockouts || {}).length;
+    const subCount = Object.keys(q.submissions || {}).length;
+    const modeLabel = q.mode === 'locked' ? '🔒 Locked' : '🔓 Free';
+    return '<div class="content-row" style="flex-wrap:wrap;"><div class="content-row-main">' +
+      '<div class="content-row-icon">📝</div>' +
+      '<div><div class="content-row-title">' + escapeHtml(q.title || 'Quiz') + '</div>' +
+      '<div class="content-row-sub">⏱ ' + Number(q.timeLimitMinutes || 0) + ' min · ' + modeLabel + ' · ' + (q.questions || []).length + ' question(s) · ' + getTotalMarks(q.questions) + ' total marks · ' + subCount + ' submission(s)</div>' +
+      '<div class="content-row-sub">Code: <b style="color:var(--accent-text);font-family:monospace;">' + escapeHtml(q.code || '') + '</b></div></div>' +
+      '</div><div class="content-row-actions" style="flex-wrap:wrap;">' +
+      '<button class="btn btn-outline btn-sm" data-manage-questions="quizzes|' + escapeHtml(String(q.id)) + '" data-content-title="' + escapeHtml(q.title || 'Quiz') + '">📎 Questions</button>' +
+      (q.mode === 'locked' ? '<button class="btn btn-outline btn-sm" data-view-lockouts="' + escapeHtml(String(q.id)) + '">🔒 Locked-out (' + lockedCount + ')</button>' : '') +
+      '<button class="btn btn-danger btn-sm" data-remove-quiz="' + escapeHtml(String(q.id)) + '">Remove</button>' +
+      '</div></div>';
+  }).join('');
+
+  el.querySelectorAll('[data-remove-quiz]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      try {
+        const id = btn.getAttribute('data-remove-quiz');
+        const subject = getCachedCurrentSubject();
+        const quizzes = (subject && Array.isArray(subject.quizzes) ? subject.quizzes : []).filter(function (q) {
+          return String(q.id) !== String(id);
+        });
+        await saveContentPatch({ quizzes: quizzes });
+        renderQuizzesList();
+        showToast('Quiz removed.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not remove quiz.', 'error');
+      }
+    });
+  });
+
+  el.querySelectorAll('[data-manage-questions]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const parts = btn.getAttribute('data-manage-questions').split('|');
+      openQuestionModal(parts[0], parts[1], btn.getAttribute('data-content-title'));
+    });
+  });
+
+  el.querySelectorAll('[data-view-lockouts]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openLockoutsModal(btn.getAttribute('data-view-lockouts'));
+    });
+  });
+}
+
+/* ---------------- Lockouts (display only for now) ---------------- */
+function openLockoutsModal(quizId) {
+  const subject = getCachedCurrentSubject();
+  const quiz = subject && (subject.quizzes || []).find(function (q) {
+    return String(q.id) === String(quizId);
+  });
+  if (!quiz) return;
+
+  const lockedIds = Object.keys(quiz.lockouts || {});
+  const list = document.getElementById('lockoutsList');
+
+  if (lockedIds.length === 0) {
+    list.innerHTML = '<p class="text-muted" style="font-size:13px;">No students are currently locked out of this quiz.</p>';
+  } else {
+    list.innerHTML = lockedIds.map(function (studentId) {
+      const lock = quiz.lockouts[studentId] || {};
+      return '<div class="content-row"><div class="content-row-main"><div class="content-row-icon">🚫</div><div>' +
+        '<div class="content-row-title">Student ' + escapeHtml(studentId) + '</div>' +
+        '<div class="content-row-sub">' + escapeHtml(lock.reason || 'Locked out') + '</div>' +
+        '</div></div></div>';
+    }).join('');
+  }
+
+  document.getElementById('lockoutsModalOverlay').classList.add('show');
+}
+
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'closeLockoutsModalBtn') {
+    document.getElementById('lockoutsModalOverlay').classList.remove('show');
+  }
+  const overlay = document.getElementById('lockoutsModalOverlay');
+  if (e.target === overlay) overlay.classList.remove('show');
+});
+
+/* ---------------- Question marks helpers ---------------- */
+function getQuestionMarks(question) {
+  const marks = Number(question && question.marks);
+  return Number.isFinite(marks) && marks > 0 ? marks : 1;
+}
+
+function getTotalMarks(questions) {
+  return (Array.isArray(questions) ? questions : []).reduce(function (total, question) {
+    return total + getQuestionMarks(question);
+  }, 0);
+}
+
+/* ---------------- Question Editor ---------------- */
+let QUESTION_MODAL_CONTAINER_KEY = null;
+let QUESTION_MODAL_CONTAINER_ID = null;
+
+function openQuestionModal(containerKey, containerId, title) {
+  QUESTION_MODAL_CONTAINER_KEY = containerKey;
+  QUESTION_MODAL_CONTAINER_ID = containerId;
+  document.getElementById('questionModalTitle').textContent = 'Questions — ' + title;
+  document.getElementById('qTypeField').style.display = containerKey === 'quizzes' ? 'block' : 'none';
+  document.getElementById('qOptionsWrap').style.display = containerKey === 'quizzes' ? 'block' : 'none';
+  document.getElementById('addQuestionForm').reset();
+  clearAllFieldErrors(document.getElementById('addQuestionForm'));
+  hideFormMsg(document.getElementById('addQuestionMsg'));
+  renderExistingQuestions();
+  document.getElementById('questionModalOverlay').classList.add('show');
+}
+
+function getQuestionContainer() {
+  const subject = getCachedCurrentSubject();
+  if (!subject) return null;
+  const collection = Array.isArray(subject[QUESTION_MODAL_CONTAINER_KEY]) ? subject[QUESTION_MODAL_CONTAINER_KEY] : [];
+  return collection.find(function (item) {
+    return String(item.id) === String(QUESTION_MODAL_CONTAINER_ID);
+  }) || null;
+}
+
+function renderExistingQuestions() {
+  const container = getQuestionContainer();
+  const list = document.getElementById('existingQuestionsList');
+  const questions = container && Array.isArray(container.questions) ? container.questions : [];
+
+  if (questions.length === 0) {
+    list.innerHTML = '<p class="text-muted" style="font-size:12.5px;">No questions added yet.</p>';
+    return;
+  }
+
+  const totalMarks = getTotalMarks(questions);
+
+  list.innerHTML =
+    '<div style="margin-bottom:10px;font-size:13px;font-weight:800;">Overall Marks: ' + totalMarks + '</div>' +
+    questions.map(function (q, i) {
+    const optionsHtml = q.type === 'mcq' && Array.isArray(q.options)
+      ? '<div class="content-row-sub">Options: ' + q.options.map(function (o, idx) {
+          return idx === q.correctIndex ? '<b>' + escapeHtml(o) + ' ✓</b>' : escapeHtml(o);
+        }).join(', ') + '</div>'
+      : '';
+
+    return '<div class="content-row" style="align-items:flex-start;"><div class="content-row-main">' +
+      '<div class="content-row-icon">' + (i + 1) + '</div>' +
+      '<div><div class="content-row-title">' + escapeHtml(q.text || '') + ' <span class="badge">' + getQuestionMarks(q) + ' mark(s)</span></div>' + optionsHtml +
+      (q.attachment ? '<div class="content-row-sub">📎 ' + escapeHtml(q.attachment.fileName || 'attachment') + '</div>' : '') +
+      '</div></div><div class="content-row-actions"><button class="btn btn-danger btn-sm" data-remove-question="' + escapeHtml(String(q.id)) + '">Remove</button></div></div>';
+  }).join('');
+
+  list.querySelectorAll('[data-remove-question]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      try {
+        const subject = getCachedCurrentSubject();
+        const key = QUESTION_MODAL_CONTAINER_KEY;
+        const collection = (subject && Array.isArray(subject[key]) ? subject[key] : []).map(function (item) {
+          if (String(item.id) !== String(QUESTION_MODAL_CONTAINER_ID)) return item;
+          const questions = (Array.isArray(item.questions) ? item.questions : []).filter(function (q) {
+            return String(q.id) !== String(btn.getAttribute('data-remove-question'));
+          });
+          return Object.assign({}, item, {
+            questions: questions,
+            totalMarks: key === 'quizzes' ? getTotalMarks(questions) : item.totalMarks
+          });
+        });
+        const patch = {};
+        patch[key] = collection;
+        await saveContentPatch(patch);
+        renderExistingQuestions();
+        if (key === 'quizzes') renderQuizzesList();
+        else renderHomeworkList();
+        showToast('Question removed.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not remove question.', 'error');
+      }
+    });
+  });
+}
+
+function wireQuestionModal() {
+  const overlay = document.getElementById('questionModalOverlay');
+
+  document.getElementById('closeQuestionModalBtn').addEventListener('click', function () {
+    overlay.classList.remove('show');
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+
+  document.getElementById('addQuestionForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addQuestionMsg'));
+
+    const text = document.getElementById('qText').value.trim();
+    if (text.length < 3) {
+      setFieldError(form.querySelector('[data-field="text"]'), 'Please write the question (min. 3 characters).');
+      return;
+    }
+
+    const isQuiz = QUESTION_MODAL_CONTAINER_KEY === 'quizzes';
+    const type = isQuiz ? document.getElementById('qType').value : 'short';
+    const marksRaw = document.getElementById('qMarks').value;
+    const marks = Number(marksRaw);
+
+    if (marksRaw === '' || !Number.isFinite(marks) || marks < 1) {
+      setFieldError(form.querySelector('[data-field="marks"]'), 'Please enter at least 1 mark for this question.');
+      return;
+    }
+
+    const question = {
+      id: uid('q'),
+      text: text,
+      type: type,
+      marks: marks,
+      createdAt: Date.now()
+    };
+
+    if (type === 'mcq') {
+      const options = [0, 1, 2, 3].map(function (i) {
+        return document.getElementById('qOpt' + i).value.trim();
+      }).filter(Boolean);
+
+      if (options.length < 2) {
+        setFieldError(form.querySelector('[data-field="opt1"]'), 'Please provide at least 2 options.');
+        return;
+      }
+
+      question.options = options;
+      question.correctIndex = parseInt(form.querySelector('input[name="qCorrect"]:checked').value, 10);
+      if (question.correctIndex >= options.length) question.correctIndex = 0;
+    }
+
+    const file = document.getElementById('qFile').files[0];
+    if (file) {
+      try {
+        question.attachment = {
+          dataUrl: await readFileAsDataUrl(file),
+          fileName: file.name,
+          type: fileTypeLabel(file.name)
+        };
+      } catch (error) {
+        question.attachment = {
+          fileName: file.name,
+          type: fileTypeLabel(file.name)
+        };
+      }
+    }
+
+    try {
+      const subject = getCachedCurrentSubject();
+      const key = QUESTION_MODAL_CONTAINER_KEY;
+      const collection = (subject && Array.isArray(subject[key]) ? subject[key] : []).map(function (item) {
+        if (String(item.id) !== String(QUESTION_MODAL_CONTAINER_ID)) return item;
+        const questions = Array.isArray(item.questions) ? item.questions.slice() : [];
+        questions.push(question);
+        return Object.assign({}, item, {
+          questions: questions,
+          totalMarks: key === 'quizzes' ? getTotalMarks(questions) : item.totalMarks
+        });
+      });
+      const patch = {};
+      patch[key] = collection;
+      await saveContentPatch(patch);
+      form.reset();
+      renderExistingQuestions();
+      if (isQuiz) renderQuizzesList();
+      else renderHomeworkList();
+      showToast('Question saved to the backend.', 'success');
+    } catch (error) {
+      console.error('Save question error:', error);
+      showToast(error.message || 'Could not save question.', 'error');
+    }
+  });
+}
+
+/* ---------------- Homework ---------------- */
+function wireHomeworkModal() {
+  const overlay = document.getElementById('homeworkModalOverlay');
+
+  document.getElementById('openAddHomeworkBtn').addEventListener('click', function () {
+    const form = document.getElementById('addHomeworkForm');
+    form.reset();
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addHomeworkMsg'));
+    overlay.classList.add('show');
+  });
+
+  document.getElementById('closeHomeworkModalBtn').addEventListener('click', function () {
+    overlay.classList.remove('show');
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+
+  document.getElementById('addHomeworkForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addHomeworkMsg'));
+
+    const title = document.getElementById('hwTitle').value.trim();
+    const description = document.getElementById('hwDesc').value.trim();
+    const start = document.getElementById('hwStart').value;
+    const due = document.getElementById('hwDue').value;
+    let valid = true;
+
+    if (title.length < 2) {
+      setFieldError(form.querySelector('[data-field="title"]'), 'Please give this homework a title (min. 2 characters).');
+      valid = false;
+    }
+    if (!start) {
+      setFieldError(form.querySelector('[data-field="start"]'), 'Please choose a start date and time.');
+      valid = false;
+    }
+    if (!due || (start && new Date(due) <= new Date(start))) {
+      setFieldError(form.querySelector('[data-field="due"]'), 'Due date must be after the start date.');
+      valid = false;
+    }
+    if (!valid) return;
+
+    const homeworkItem = {
+      id: uid('hw'),
+      title: title,
+      description: description,
+      startAt: start,
+      dueAt: due,
+      questions: [],
+      submissions: {},
+      createdAt: Date.now()
+    };
+
+    try {
+      const subject = getCachedCurrentSubject();
+      if (!subject) throw new Error('Subject is not loaded.');
+      const homework = Array.isArray(subject.homework) ? subject.homework.slice() : [];
+      homework.push(homeworkItem);
+      await saveContentPatch({ homework: homework });
+      renderHomeworkList();
+      overlay.classList.remove('show');
+      showToast('Homework saved to the backend.', 'success');
+    } catch (error) {
+      console.error('Save homework error:', error);
+      showToast(error.message || 'Could not save homework.', 'error');
+    }
+  });
+}
+
+function renderHomeworkList() {
+  const el = document.getElementById('homeworkList');
+  const subject = getCachedCurrentSubject();
+  if (!subject) {
+    el.innerHTML = '';
+    return;
+  }
+
+  const homework = Array.isArray(subject.homework) ? subject.homework : [];
+  if (homework.length === 0) {
+    el.innerHTML = '<p class="text-muted" style="font-size:12.5px;">No homework assigned yet.</p>';
+    return;
+  }
+
+  el.innerHTML = homework.slice().sort(function (a, b) {
+    return new Date(a.dueAt) - new Date(b.dueAt);
+  }).map(function (h) {
+    const now = Date.now();
+    const start = new Date(h.startAt).getTime();
+    const due = new Date(h.dueAt).getTime();
+    const status = now < start ? 'upcoming' : now > due ? 'overdue' : 'open';
+    const statusLabel = status === 'open' ? 'Open' : status === 'upcoming' ? 'Upcoming' : 'Overdue';
+
+    return '<div class="content-row" style="flex-wrap:wrap;"><div class="content-row-main">' +
+      '<div class="content-row-icon">📚</div>' +
+      '<div><div class="content-row-title">' + escapeHtml(h.title || 'Homework') + ' <span class="status-pill status-' + status + '">' + statusLabel + '</span></div>' +
+      '<div class="content-row-sub">Opens ' + new Date(h.startAt).toLocaleString() + ' · Due ' + new Date(h.dueAt).toLocaleString() + ' · ' + (h.questions || []).length + ' question(s)</div>' +
+      (h.description ? '<div class="content-row-sub">' + escapeHtml(h.description) + '</div>' : '') +
+      '</div></div><div class="content-row-actions">' +
+      '<button class="btn btn-outline btn-sm" data-manage-questions="homework|' + escapeHtml(String(h.id)) + '" data-content-title="' + escapeHtml(h.title || 'Homework') + '">📎 Questions</button>' +
+      '<button class="btn btn-danger btn-sm" data-remove-hw="' + escapeHtml(String(h.id)) + '">Remove</button>' +
+      '</div></div>';
+  }).join('');
+
+  el.querySelectorAll('[data-manage-questions]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const parts = btn.getAttribute('data-manage-questions').split('|');
+      openQuestionModal(parts[0], parts[1], btn.getAttribute('data-content-title'));
+    });
+  });
+
+  el.querySelectorAll('[data-remove-hw]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      try {
+        const id = btn.getAttribute('data-remove-hw');
+        const subject = getCachedCurrentSubject();
+        const homework = (subject && Array.isArray(subject.homework) ? subject.homework : []).filter(function (h) {
+          return String(h.id) !== String(id);
+        });
+        await saveContentPatch({ homework: homework });
+        renderHomeworkList();
+        showToast('Homework removed.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not remove homework.', 'error');
+      }
+    });
+  });
+}
+
+/* ---------------- Grades & Roster ---------------- */
+function wireGradeModal() {
+  const gradeOverlay = document.getElementById('gradeModalOverlay');
+
+  document.getElementById('closeGradeModalBtn').addEventListener('click', closeGradeModal);
+
+  gradeOverlay.addEventListener('click', function (e) {
+    if (e.target === gradeOverlay) closeGradeModal();
+  });
+
+  document.getElementById('addGradeForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    clearAllFieldErrors(form);
+    hideFormMsg(document.getElementById('addGradeMsg'));
+
+    const label = document.getElementById('gradeLabel').value.trim();
+    const scoreRaw = document.getElementById('gradeScore').value;
+    const score = Number(scoreRaw);
+
+    let valid = true;
+
+    if (label.length < 2) {
+      setFieldError(
+        form.querySelector('[data-field="label"]'),
+        'Please name this grade (min. 2 characters).'
+      );
+      valid = false;
+    }
+
+    if (scoreRaw === '' || !Number.isFinite(score) || score < 0 || score > 100) {
+      setFieldError(
+        form.querySelector('[data-field="score"]'),
+        'Please enter a score between 0 and 100.'
+      );
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Saving…';
+
+    try {
+      await apiFetch(
+        '/subjects/' + encodeURIComponent(CURRENT_SUBJECT_CODE) + '/grades',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            studentId: GRADE_MODAL_STUDENT_ID,
+            label: label,
+            score: score
+          })
+        }
+      );
+
+      showToast('Grade recorded.', 'success');
+      closeGradeModal();
+      await renderRosterViewer();
+
+    } catch (error) {
+      console.error('Save grade error:', error);
+      showFormMsg(
+        document.getElementById('addGradeMsg'),
+        error.message || 'Could not save grade.',
+        'error'
+      );
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Save Grade';
+    }
+  });
+}
+
+function openGradeModal(studentId, studentName) {
+  GRADE_MODAL_STUDENT_ID = studentId;
+  document.getElementById('gradeModalSub').textContent =
+    'Recording a grade for ' + studentName + '.';
+
+  document.getElementById('addGradeForm').reset();
+  clearAllFieldErrors(document.getElementById('addGradeForm'));
+  hideFormMsg(document.getElementById('addGradeMsg'));
+  document.getElementById('gradeModalOverlay').classList.add('show');
+}
+
+function closeGradeModal() {
+  document.getElementById('gradeModalOverlay').classList.remove('show');
+}
+
+async function renderRosterViewer() {
+  const tbody = document.querySelector('#rosterViewerTable tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="4" class="text-muted">Loading students…</td></tr>';
+
+  try {
+    const results = await Promise.all([
+      getSubjectRosterBackend(CURRENT_SUBJECT_CODE),
+      apiFetch('/subjects/' + encodeURIComponent(CURRENT_SUBJECT_CODE) + '/grades')
+    ]);
+
+    const roster = Array.isArray(results[0]) ? results[0] : [];
+    const grades = Array.isArray(results[1]) ? results[1] : [];
+
+    if (!roster.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" class="text-muted">No students enrolled in this subject yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = roster.map(function (student) {
+      const studentGrades = grades.filter(function (grade) {
+        return String(grade.studentId) === String(student.id);
+      });
+
+      const avgGrade = studentGrades.length
+        ? Math.round(
+            studentGrades.reduce(function (sum, grade) {
+              return sum + Number(grade.score || 0);
+            }, 0) / studentGrades.length
+          )
+        : null;
+
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(student.name || 'Student') + '</strong>' +
+        '<div class="text-muted" style="font-size:11px;">' + escapeHtml(student.email || '') + '</div></td>' +
+        '<td>' + escapeHtml(student.level || '—') +
+        (student.section ? '<div class="text-muted" style="font-size:11px;">Section ' + escapeHtml(student.section) + '</div>' : '') +
+        '</td>' +
+        '<td>' + (avgGrade === null ? '—' : avgGrade + '%') + '</td>' +
+        '<td><button type="button" class="btn btn-outline btn-sm" data-add-grade="' +
+          escapeHtml(String(student.id)) + '" data-student-name="' +
+          escapeHtml(student.name || 'Student') + '">📝 Add Grade</button></td>' +
+        '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-add-grade]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openGradeModal(
+          button.getAttribute('data-add-grade'),
+          button.getAttribute('data-student-name')
+        );
+      });
+    });
+
+  } catch (error) {
+    console.error('Roster backend error:', error);
+    tbody.innerHTML =
+      '<tr><td colspan="4" class="text-muted">Could not load the class roster: ' +
+      escapeHtml(error.message || 'Unknown error') + '</td></tr>';
+  }
+}
+
+/* ---------------- Attendance — Backend ---------------- */
+async function renderAttendanceRoster() {
+  const tbody = document.querySelector('#attendanceRosterTable tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="6" class="text-muted">Loading students…</td></tr>';
+
+  try {
+    const results = await Promise.all([
+      getSubjectRosterBackend(CURRENT_SUBJECT_CODE),
+      apiFetch('/subjects/' + encodeURIComponent(CURRENT_SUBJECT_CODE) + '/attendance')
+    ]);
+
+    const roster = Array.isArray(results[0]) ? results[0] : [];
+    const attendance = Array.isArray(results[1]) ? results[1] : [];
+
+    if (!roster.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="6" class="text-muted">No students enrolled in this subject yet.</td></tr>';
+      return;
+    }
+
+    const today = new Date().toDateString();
+
+    tbody.innerHTML = roster.map(function (student) {
+      const records = attendance.filter(function (record) {
+        return String(record.studentId) === String(student.id);
+      });
+
+      const present = records.filter(function (record) {
+        return record.status === 'present';
+      }).length;
+
+      const absent = records.filter(function (record) {
+        return record.status === 'absent';
+      }).length;
+
+      const total = present + absent;
+      const rate = total ? Math.round((present / total) * 100) : null;
+
+      const todayRecord = records.find(function (record) {
+        return new Date(record.date).toDateString() === today;
+      });
+
+      const todayStatus = todayRecord ? todayRecord.status : null;
+
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(student.name || 'Student') + '</strong>' +
+        '<div class="text-muted" style="font-size:11px;">' + escapeHtml(student.email || '') + '</div></td>' +
+        '<td>' +
+          (todayStatus === 'present'
+            ? '<span class="badge badge-success">Present</span>'
+            : todayStatus === 'absent'
+              ? '<span class="badge badge-danger">Absent</span>'
+              : '<span class="text-muted" style="font-size:11.5px;">Not marked</span>') +
+        '</td>' +
+        '<td>' + present + '</td>' +
+        '<td>' + absent + '</td>' +
+        '<td>' + (rate === null ? '—' : rate + '%') + '</td>' +
+        '<td><div class="flex gap-8">' +
+          '<button class="btn btn-ghost btn-sm" data-mark-present="' + escapeHtml(String(student.id)) + '">✅ Present</button>' +
+          '<button class="btn btn-ghost btn-sm" data-mark-absent="' + escapeHtml(String(student.id)) + '">🚫 Absent</button>' +
+        '</div></td>' +
+        '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-mark-present]').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        await saveAttendanceBackend(button.getAttribute('data-mark-present'), 'present');
+      });
+    });
+
+    tbody.querySelectorAll('[data-mark-absent]').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        await saveAttendanceBackend(button.getAttribute('data-mark-absent'), 'absent');
+      });
+    });
+
+  } catch (error) {
+    console.error('Attendance backend error:', error);
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="text-muted">Could not load attendance: ' +
+      escapeHtml(error.message || 'Unknown error') + '</td></tr>';
+  }
+}
+
+async function saveAttendanceBackend(studentId, status) {
+  try {
+    await apiFetch(
+      '/subjects/' + encodeURIComponent(CURRENT_SUBJECT_CODE) + '/attendance',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          studentId: studentId,
+          status: status
+        })
+      }
+    );
+
+    showToast(
+      status === 'present' ? 'Marked present.' : 'Marked absent.',
+      'success'
+    );
+
+    await renderAttendanceRoster();
+
+  } catch (error) {
+    console.error('Save attendance error:', error);
+    showToast(error.message || 'Could not save attendance.', 'error');
+  }
+}
+
+/* ---------------- Account Menu ---------------- */
+function initTeacherAccountMenu() {
+  const button = document.getElementById('teacherUserMenuButton');
+  const menu = document.getElementById('teacherUserMenu');
+  if (!button || !menu) return;
+
+  button.addEventListener('click', function (event) {
+    event.stopPropagation();
+    menu.classList.toggle('show');
+  });
+
+  menu.addEventListener('click', function (event) {
+    event.stopPropagation();
+  });
+
+  document.addEventListener('click', function () {
+    menu.classList.remove('show');
+  });
+}
+</script>
+</body>
+</html>

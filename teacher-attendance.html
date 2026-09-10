@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance — EduPortal</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="teacher-attendance-redirect">
+<div class="container page-shell" style="max-width:560px; text-align:center; padding-top:80px;">
+  <div class="es-icon" style="font-size:40px;">🗓️</div>
+  <h2 style="margin:12px 0 8px;">Attendance has moved</h2>
+  <p class="text-muted" style="margin-bottom:18px;">You now take attendance from inside each subject's own page — open a subject and use its Attendance tab.</p>
+  <a class="btn btn-primary" href="teacher-manage.html">Go to Manage Subjects →</a>
+</div>
+<script src="app.js"></script>
+<script>
+// This page is kept only so any old bookmarks/links don't 404 — it hands
+// off straight to the subject directory, where each subject's own page
+// now has its own Attendance tab.
+setTimeout(function () { window.location.href = 'teacher-manage.html'; }, 1800);
+</script>
+</body>
+</html>

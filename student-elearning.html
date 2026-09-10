@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Courses — EduPortal</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+.account-menu-wrap {
+  position: relative;
+}
+
+.user-chip {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.user-chip-caret {
+  font-size: 10px;
+  margin-left: 5px;
+  opacity: 0.65;
+}
+
+.account-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 220px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 9999;
+}
+
+.account-dropdown.show {
+  display: block;
+}
+
+.account-dropdown-head {
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.account-dropdown-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.account-dropdown-role {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.account-dropdown-item {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.account-dropdown-item:hover {
+  background: var(--surface-2);
+}
+
+.account-dropdown-item.logout-item {
+  color: var(--danger);
+}
+
+.join-loading {
+  opacity: 0.65;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body data-page="student-elearning">
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<nav class="navbar">
+
+  <div class="nav-inner">
+
+    <a
+      href="student-dashboard.html"
+      class="brand"
+    >
+      <div class="ring-logo"></div>
+
+      <span class="brand-text-main">
+        EduPortal
+      </span>
+
+      <span class="brand-role">
+        Student
+      </span>
+    </a>
+
+
+    <button
+      class="hamburger"
+      data-hamburger
+    >
+      ☰
+    </button>
+
+
+    <div
+      class="nav-links"
+      data-nav-links
+    >
+
+      <a
+        href="student-dashboard.html"
+        data-i18n="dashboard"
+      >
+        Dashboard
+      </a>
+
+      <a
+        href="student-elearning.html"
+        class="active"
+        data-i18n="mySubjects"
+      >
+        My Subjects
+      </a>
+
+      <a
+        href="student-calendar.html"
+        data-i18n="calendar"
+      >
+        Calendar
+      </a>
+
+      <a
+        href="student-academic.html"
+        data-i18n="academicSystem"
+      >
+        Academic System
+      </a>
+
+    </div>
+
+
+    <div class="nav-right">
+
+      <button
+        class="icon-btn"
+        data-theme-toggle
+        title="Light / Dark mode"
+      >
+        <span data-theme-icon>🌙</span>
+      </button>
+
+      <button
+        class="icon-btn"
+        data-lang-toggle
+        title="Switch language"
+      >
+        <span data-lang-icon>AR</span>
+      </button>
+
+
+      <div class="account-menu-wrap">
+
+        <button
+          type="button"
+          class="user-chip"
+          id="studentUserMenuButton"
+        >
+
+          <div
+            class="user-avatar"
+            id="userAvatar"
+          >
+            --
+          </div>
+
+          <span
+            class="user-chip-name"
+            id="userChipName"
+          >
+            Loading…
+          </span>
+
+          <span class="user-chip-caret">
+            ▼
+          </span>
+
+        </button>
+
+
+        <div
+          class="account-dropdown"
+          id="studentUserMenu"
+        >
+
+          <div class="account-dropdown-head">
+
+            <div
+              class="account-dropdown-name"
+              id="dropdownStudentName"
+            >
+              Student
+            </div>
+
+            <div class="account-dropdown-role">
+              Student Account
+            </div>
+
+          </div>
+
+
+          <a
+            class="account-dropdown-item"
+            href="student-settings.html"
+          >
+            ⚙️ Settings
+          </a>
+
+
+          <button
+            type="button"
+            class="account-dropdown-item logout-item"
+            data-logout
+          >
+            🚪 Logout
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+
+<!-- =========================================================
+     PAGE
+========================================================= -->
+
+<div class="container page-shell">
+
+  <div class="courses-title-bar">
+    EduPortal E-Learning System — Summer Semester 2025/2026
+  </div>
+
+
+  <div
+    class="flex-between"
+    style="
+      flex-wrap:wrap;
+      gap:12px;
+    "
+  >
+
+    <h2
+      style="
+        font-size:17px;
+        font-weight:800;
+      "
+    >
+      Course overview
+    </h2>
+
+
+    <button
+      class="btn btn-primary"
+      id="openJoinModalBtn"
+    >
+      ➕
+      <span data-i18n="joinClass">
+        Join a Class
+      </span>
+    </button>
+
+  </div>
+
+
+  <div class="courses-toolbar">
+
+    <select
+      class="select-plain"
+      id="trackFilter"
+    >
+      <option value="all">
+        All Categories
+      </option>
+    </select>
+
+
+    <input
+      type="text"
+      class="search-input"
+      id="searchInput"
+      placeholder="🔍 Search your courses…"
+    >
+
+
+    <select
+      class="select-plain"
+      id="sortSelect"
+    >
+
+      <option value="name">
+        Sort by course name
+      </option>
+
+      <option value="recent">
+        Sort by recently joined
+      </option>
+
+    </select>
+
+  </div>
+
+
+  <div
+    class="subjects-grid"
+    id="subjectsGrid"
+  ></div>
+
+</div>
+
+
+<!-- =========================================================
+     JOIN CLASS MODAL
+========================================================= -->
+
+<div
+  class="modal-overlay"
+  id="joinModalOverlay"
+>
+
+  <div class="modal-box">
+
+    <button
+      class="modal-close"
+      id="closeJoinModalBtn"
+    >
+      ✕
+    </button>
+
+
+    <h2 data-i18n="joinClass">
+      Join a Class
+    </h2>
+
+
+    <p class="modal-sub">
+      Enter the access code shared by your teacher
+      (e.g. <b>MATHH-710</b>).
+    </p>
+
+
+    <form
+      id="joinSubjectForm"
+      novalidate
+    >
+
+      <div
+        class="form-msg"
+        id="joinFormMsg"
+      ></div>
+
+
+      <div
+        class="field"
+        data-field="code"
+      >
+
+        <label
+          for="accessCodeInput"
+          data-i18n="accessCode"
+        >
+          Access Code
+        </label>
+
+
+        <input
+          type="text"
+          id="accessCodeInput"
+          placeholder="e.g. MATHH-710"
+          style="
+            text-transform:uppercase;
+            letter-spacing:.05em;
+            font-weight:700;
+          "
+          autocomplete="off"
+        >
+
+
+        <div class="field-error">
+          Please enter a valid access code.
+        </div>
+
+      </div>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-block"
+        id="joinSubjectBtn"
+      >
+        Join Class
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let CURRENT_STUDENT = null;
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+async function initStudentElearning() {
+
+  const user =
+    requireAuth(
+      'student'
+    );
+
+
+  if (!user) {
+    return;
+  }
+
+
+  CURRENT_STUDENT =
+    user;
+
+
+  document
+    .getElementById(
+      'userAvatar'
+    )
+    .textContent =
+      initials(
+        user.name
+      );
+
+
+  document
+    .getElementById(
+      'userChipName'
+    )
+    .textContent =
+      user.name;
+
+
+  document
+    .getElementById(
+      'dropdownStudentName'
+    )
+    .textContent =
+      user.name;
+
+
+  initStudentAccountMenu();
+
+
+  /*
+    IMPORTANT:
+    Load enrolled classes from the backend.
+  */
+
+  try {
+
+    await refreshSubjectsFromBackend();
+
+  } catch (error) {
+
+    console.error(
+      'Could not load enrolled subjects:',
+      error
+    );
+
+
+    showToast(
+      error.message ||
+      'Could not load your subjects.',
+      'error'
+    );
+
+  }
+
+
+  populateTrackFilter();
+
+  renderSubjectGrid();
+
+
+  document
+    .getElementById(
+      'searchInput'
+    )
+    .addEventListener(
+      'input',
+      renderSubjectGrid
+    );
+
+
+  document
+    .getElementById(
+      'trackFilter'
+    )
+    .addEventListener(
+      'change',
+      renderSubjectGrid
+    );
+
+
+  document
+    .getElementById(
+      'sortSelect'
+    )
+    .addEventListener(
+      'change',
+      renderSubjectGrid
+    );
+
+
+  initJoinModal();
+
+}
+
+
+/* =========================================================
+   ACCOUNT MENU
+========================================================= */
+
+function initStudentAccountMenu() {
+
+  const button =
+    document.getElementById(
+      'studentUserMenuButton'
+    );
+
+
+  const menu =
+    document.getElementById(
+      'studentUserMenu'
+    );
+
+
+  if (
+    !button ||
+    !menu
+  ) {
+    return;
+  }
+
+
+  button.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+      menu.classList.toggle(
+        'show'
+      );
+
+    }
+  );
+
+
+  menu.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  document.addEventListener(
+    'click',
+    function () {
+
+      menu.classList.remove(
+        'show'
+      );
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   JOIN MODAL
+========================================================= */
+
+function initJoinModal() {
+
+  const overlay =
+    document.getElementById(
+      'joinModalOverlay'
+    );
+
+
+  const form =
+    document.getElementById(
+      'joinSubjectForm'
+    );
+
+
+  document
+    .getElementById(
+      'openJoinModalBtn'
+    )
+    .addEventListener(
+      'click',
+      function () {
+
+        overlay.classList.add(
+          'show'
+        );
+
+
+        setTimeout(
+          function () {
+
+            document
+              .getElementById(
+                'accessCodeInput'
+              )
+              .focus();
+
+          },
+          50
+        );
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      'closeJoinModalBtn'
+    )
+    .addEventListener(
+      'click',
+      closeJoinModal
+    );
+
+
+  overlay.addEventListener(
+    'click',
+    function (event) {
+
+      if (
+        event.target ===
+        overlay
+      ) {
+
+        closeJoinModal();
+
+      }
+
+    }
+  );
+
+
+  form.addEventListener(
+    'submit',
+    handleJoinSubject
+  );
+
+}
+
+
+/* =========================================================
+   CLOSE JOIN MODAL
+========================================================= */
+
+function closeJoinModal() {
+
+  const overlay =
+    document.getElementById(
+      'joinModalOverlay'
+    );
+
+
+  const form =
+    document.getElementById(
+      'joinSubjectForm'
+    );
+
+
+  overlay.classList.remove(
+    'show'
+  );
+
+
+  form.reset();
+
+
+  clearAllFieldErrors(
+    form
+  );
+
+
+  hideFormMsg(
+    document.getElementById(
+      'joinFormMsg'
+    )
+  );
+
+}
+
+
+/* =========================================================
+   JOIN SUBJECT — BACKEND
+========================================================= */
+
+async function handleJoinSubject(
+  event
+) {
+
+  event.preventDefault();
+
+
+  const form =
+    event.target;
+
+
+  const message =
+    document.getElementById(
+      'joinFormMsg'
+    );
+
+
+  const button =
+    document.getElementById(
+      'joinSubjectBtn'
+    );
+
+
+  clearAllFieldErrors(
+    form
+  );
+
+
+  hideFormMsg(
+    message
+  );
+
+
+  const rawCode =
+    document
+      .getElementById(
+        'accessCodeInput'
+      )
+      .value
+      .trim()
+      .toUpperCase();
+
+
+  if (
+    rawCode.length < 3 ||
+    rawCode.length > 30
+  ) {
+
+    setFieldError(
+      form.querySelector(
+        '[data-field="code"]'
+      ),
+      'Please enter a valid access code.'
+    );
+
+
+    return;
+
+  }
+
+
+  button.disabled =
+    true;
+
+
+  button.textContent =
+    'Joining…';
+
+
+  form.classList.add(
+    'join-loading'
+  );
+
+
+  try {
+
+    /*
+      Backend call:
+
+      POST
+      /api/subjects/CODE/join
+    */
+
+    const result =
+      await joinSubjectBackend(
+        rawCode
+      );
+
+
+    /*
+      Refresh /subjects/enrolled after joining.
+    */
+
+    await refreshSubjectsFromBackend();
+
+
+    /*
+      Try to find the newly joined subject
+      in the fresh backend cache.
+    */
+
+    const subject =
+      getSubjects().find(
+        function (item) {
+
+          return (
+            String(
+              item.code
+            ).toUpperCase() ===
+            rawCode
+          );
+
+        }
+      );
+
+
+    document
+      .getElementById(
+        'searchInput'
+      )
+      .value =
+        '';
+
+
+    document
+      .getElementById(
+        'trackFilter'
+      )
+      .value =
+        'all';
+
+
+    populateTrackFilter();
+
+    renderSubjectGrid();
+
+
+    const subjectName =
+      subject &&
+      subject.name
+        ? subject.name
+        : rawCode;
+
+
+    showFormMsg(
+      message,
+      'Successfully joined "' +
+      subjectName +
+      '"!',
+      'success'
+    );
+
+
+    showToast(
+      'Joined ' +
+      subjectName +
+      ' 🎉',
+      'success'
+    );
+
+
+    setTimeout(
+      closeJoinModal,
+      900
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      'Join subject error:',
+      error
+    );
+
+
+    let text =
+      error.message ||
+      'Could not join this class.';
+
+
+    if (
+      error.status === 404
+    ) {
+
+      text =
+        'No class was found with that access code.';
+
+    }
+
+
+    if (
+      error.status === 409
+    ) {
+
+      text =
+        'You are already enrolled in this class.';
+
+    }
+
+
+    if (
+      error.status === 401
+    ) {
+
+      text =
+        'Your session expired. Please log in again.';
+
+    }
+
+
+    showFormMsg(
+      message,
+      text,
+      'error'
+    );
+
+  } finally {
+
+    button.disabled =
+      false;
+
+
+    button.textContent =
+      'Join Class';
+
+
+    form.classList.remove(
+      'join-loading'
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   TRACK FILTER
+========================================================= */
+
+function populateTrackFilter() {
+
+  const select =
+    document.getElementById(
+      'trackFilter'
+    );
+
+
+  const currentValue =
+    select.value ||
+    'all';
+
+
+  /*
+    /subjects/enrolled only returns the student's
+    enrolled subjects, so no local student-array
+    filtering is required anymore.
+  */
+
+  const subjects =
+    getSubjects();
+
+
+  const tracks =
+    Array.from(
+      new Set(
+        subjects
+          .map(
+            function (subject) {
+
+              return (
+                subject.track ||
+                ''
+              );
+
+            }
+          )
+          .filter(
+            Boolean
+          )
+      )
+    );
+
+
+  select.innerHTML =
+
+    '<option value="all">' +
+      'All Categories' +
+    '</option>' +
+
+    tracks
+      .map(
+        function (track) {
+
+          return (
+
+            '<option value="' +
+              escapeHtml(
+                track
+              ) +
+            '">' +
+
+              escapeHtml(
+                track
+              ) +
+
+            '</option>'
+
+          );
+
+        }
+      )
+      .join('');
+
+
+  select.value =
+    tracks.indexOf(
+      currentValue
+    ) !== -1
+      ? currentValue
+      : 'all';
+
+}
+
+
+/* =========================================================
+   RENDER SUBJECT GRID
+========================================================= */
+
+function renderSubjectGrid() {
+
+  const query =
+    (
+      document
+        .getElementById(
+          'searchInput'
+        )
+        .value ||
+      ''
+    )
+      .toLowerCase()
+      .trim();
+
+
+  const track =
+    document
+      .getElementById(
+        'trackFilter'
+      )
+      .value;
+
+
+  const sort =
+    document
+      .getElementById(
+        'sortSelect'
+      )
+      .value;
+
+
+  /*
+    Backend enrolled-subject cache.
+  */
+
+  let subjects =
+    getSubjects()
+      .slice();
+
+
+  if (
+    track !== 'all'
+  ) {
+
+    subjects =
+      subjects.filter(
+        function (subject) {
+
+          return (
+            subject.track ===
+            track
+          );
+
+        }
+      );
+
+  }
+
+
+  if (query) {
+
+    subjects =
+      subjects.filter(
+        function (subject) {
+
+          const name =
+            String(
+              subject.name ||
+              ''
+            ).toLowerCase();
+
+
+          const teacher =
+            String(
+              subject.teacherName ||
+              ''
+            ).toLowerCase();
+
+
+          const category =
+            String(
+              subject.track ||
+              ''
+            ).toLowerCase();
+
+
+          const code =
+            String(
+              subject.code ||
+              ''
+            ).toLowerCase();
+
+
+          return (
+            name.includes(
+              query
+            ) ||
+            teacher.includes(
+              query
+            ) ||
+            category.includes(
+              query
+            ) ||
+            code.includes(
+              query
+            )
+          );
+
+        }
+      );
+
+  }
+
+
+  if (
+    sort === 'name'
+  ) {
+
+    subjects.sort(
+      function (a, b) {
+
+        return String(
+          a.name ||
+          ''
+        ).localeCompare(
+          String(
+            b.name ||
+            ''
+          )
+        );
+
+      }
+    );
+
+  }
+
+
+  if (
+    sort === 'recent'
+  ) {
+
+    subjects.sort(
+      function (a, b) {
+
+        const dateA =
+          new Date(
+            a.joinedAt ||
+            a.joined_at ||
+            a.createdAt ||
+            a.created_at ||
+            0
+          ).getTime();
+
+
+        const dateB =
+          new Date(
+            b.joinedAt ||
+            b.joined_at ||
+            b.createdAt ||
+            b.created_at ||
+            0
+          ).getTime();
+
+
+        return (
+          dateB -
+          dateA
+        );
+
+      }
+    );
+
+  }
+
+
+  const grid =
+    document.getElementById(
+      'subjectsGrid'
+    );
+
+
+  grid.innerHTML =
+    '';
+
+
+  if (
+    subjects.length === 0
+  ) {
+
+    const hasAnySubjects =
+      getSubjects().length > 0;
+
+
+    grid.innerHTML =
+      hasAnySubjects
+
+        ? (
+            '<div class="empty-state">' +
+
+              '<div class="es-icon">' +
+                '🔍' +
+              '</div>' +
+
+              '<h3>' +
+                'No matching courses' +
+              '</h3>' +
+
+              '<p>' +
+                'Try a different search or filter.' +
+              '</p>' +
+
+            '</div>'
+          )
+
+        : (
+            '<div class="empty-state">' +
+
+              '<div class="es-icon">' +
+                '📭' +
+              '</div>' +
+
+              '<h3>' +
+                'You haven\'t joined any classes yet' +
+              '</h3>' +
+
+              '<p>' +
+                'Click "Join Class" above and enter the access code your teacher shared with you.' +
+              '</p>' +
+
+            '</div>'
+          );
+
+
+    return;
+
+  }
+
+
+  subjects.forEach(
+    function (subject) {
+
+      grid.appendChild(
+        buildCourseCardEl(
+          subject
+        )
+      );
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   COURSE CARD
+========================================================= */
+
+function buildCourseCardEl(
+  subject
+) {
+
+  const card =
+    document.createElement(
+      'div'
+    );
+
+
+  card.className =
+    'course-card';
+
+
+  card.innerHTML =
+
+    '<div ' +
+      'class="course-banner" ' +
+      'style="background:' +
+      bannerColorFor(
+        subject.code ||
+        ''
+      ) +
+      ';"' +
+    '></div>' +
+
+
+    '<div class="course-body">' +
+
+      '<h4 class="course-title-link">' +
+
+        escapeHtml(
+          subject.name ||
+          'Untitled Subject'
+        ) +
+
+        (
+          subject.section
+            ? (
+                ' <span class="badge badge-navy">' +
+                  'Sec. ' +
+                  escapeHtml(
+                    subject.section
+                  ) +
+                '</span>'
+              )
+            : ''
+        ) +
+
+      '</h4>' +
+
+
+      '<div class="course-meta">' +
+
+        escapeHtml(
+          subject.track ||
+          'General'
+        ) +
+
+        (
+          subject.level
+            ? (
+                ' · ' +
+                escapeHtml(
+                  subject.level
+                )
+              )
+            : ''
+        ) +
+
+      '</div>' +
+
+
+      '<div ' +
+        'class="text-muted" ' +
+        'style="' +
+          'font-size:11.5px;' +
+          'margin-top:6px;' +
+        '"' +
+      '>' +
+
+        'Code: ' +
+        escapeHtml(
+          subject.code ||
+          ''
+        ) +
+
+      '</div>' +
+
+    '</div>' +
+
+
+    '<div class="course-footer">' +
+
+      '<span ' +
+        'class="text-muted" ' +
+        'style="font-size:11.5px;"' +
+      '>' +
+
+        escapeHtml(
+          subject.teacherName ||
+          'Teacher'
+        ) +
+
+      '</span>' +
+
+
+      '<div class="dots-menu-wrap">' +
+
+        '<button ' +
+          'type="button" ' +
+          'class="dots-btn"' +
+        '>' +
+
+          '⋮' +
+
+        '</button>' +
+
+
+        '<div class="dots-menu">' +
+
+          '<button ' +
+            'type="button" ' +
+            'class="view-materials-item"' +
+          '>' +
+
+            'View Course' +
+
+          '</button>' +
+
+
+          '<button ' +
+            'type="button" ' +
+            'class="danger-item leave-item"' +
+          '>' +
+
+            'Leave Class' +
+
+          '</button>' +
+
+        '</div>' +
+
+      '</div>' +
+
+    '</div>';
+
+
+  /* =======================================================
+     OPEN COURSE
+  ======================================================= */
+
+  function openCourse() {
+
+    /*
+      Same robust fallback we used for teacher Manage.
+    */
+
+    localStorage.setItem(
+      'sp_selected_subject_code',
+      subject.code
+    );
+
+
+    window.location.href =
+      'student-course.html?code=' +
+      encodeURIComponent(
+        subject.code
+      );
+
+  }
+
+
+  card
+    .querySelector(
+      '.course-title-link'
+    )
+    .addEventListener(
+      'click',
+      openCourse
+    );
+
+
+  card
+    .querySelector(
+      '.view-materials-item'
+    )
+    .addEventListener(
+      'click',
+      function () {
+
+        closeDotsMenus();
+
+        openCourse();
+
+      }
+    );
+
+
+  /* =======================================================
+     DOT MENU
+  ======================================================= */
+
+  const dotsButton =
+    card.querySelector(
+      '.dots-btn'
+    );
+
+
+  const dotsMenu =
+    card.querySelector(
+      '.dots-menu'
+    );
+
+
+  dotsButton.addEventListener(
+    'click',
+    function (event) {
+
+      event.stopPropagation();
+
+
+      const wasOpen =
+        dotsMenu.classList.contains(
+          'open'
+        );
+
+
+      closeDotsMenus();
+
+
+      if (!wasOpen) {
+
+        dotsMenu.classList.add(
+          'open'
+        );
+
+      }
+
+    }
+  );
+
+
+  /* =======================================================
+     LEAVE CLASS — BACKEND
+  ======================================================= */
+
+  card
+    .querySelector(
+      '.leave-item'
+    )
+    .addEventListener(
+      'click',
+      async function (event) {
+
+        event.stopPropagation();
+
+
+        closeDotsMenus();
+
+
+        const confirmed =
+          window.confirm(
+            'Leave "' +
+            subject.name +
+            '"? You can re-join later with the access code.'
+          );
+
+
+        if (!confirmed) {
+          return;
+        }
+
+
+        try {
+
+          /*
+            DELETE
+            /api/subjects/CODE/leave
+          */
+
+          await leaveSubjectBackend(
+            subject.code
+          );
+
+
+          await refreshSubjectsFromBackend();
+
+
+          showToast(
+            'Left ' +
+            subject.name +
+            '.',
+            'success'
+          );
+
+
+          populateTrackFilter();
+
+          renderSubjectGrid();
+
+
+        } catch (error) {
+
+          console.error(
+            'Leave class error:',
+            error
+          );
+
+
+          showToast(
+            error.message ||
+            'Could not leave this class.',
+            'error'
+          );
+
+        }
+
+      }
+    );
+
+
+  return card;
+
+}
+
+
+/* =========================================================
+   CLOSE COURSE MENUS
+========================================================= */
+
+document.addEventListener(
+  'click',
+  closeDotsMenus
+);
+
+
+function closeDotsMenus() {
+
+  document
+    .querySelectorAll(
+      '.dots-menu.open'
+    )
+    .forEach(
+      function (menu) {
+
+        menu.classList.remove(
+          'open'
+        );
+
+      }
+    );
+
+}
+
+</script>
+
+</body>
+</html>
